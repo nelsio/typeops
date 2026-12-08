@@ -5,11 +5,12 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
-    # ignore:
-    #   # <pourquoi, et quand lever l'exception>
-    #   - dependency-name: <paquet>
-    #     update-types:
-    #       - version-update:semver-major
+    ignore:
+      # TypeScript 7 : bloqué par le peer de svelte-check (^5 || ^6, 4.7.9 au 2026-12-08).
+      # À lever quand une version de svelte-check accepte TypeScript 7 (voir PR #1).
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       # Svelte et son outillage montent ensemble.
       svelte:

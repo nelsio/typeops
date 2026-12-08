@@ -4,6 +4,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Technique
+
+- `@types/node` passe en version 26, alignée sur Node.js 26.
+- Dependabot ne propose plus TypeScript 7 tant que svelte-check ne le prend pas en charge.
+
 ## [0.1.0] - 2026-12-08
 
 ### Ajouté
