@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Ajouté
+
+- Démo en ligne sur GitHub Pages : https://nelsio.github.io/typeops/, déployée à chaque fusion sur `main`.
+
 ### Technique
 
 - `@types/node` passe en version 26, alignée sur Node.js 26.
