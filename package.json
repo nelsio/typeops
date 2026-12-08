@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/nelsio/typeops.git"
   },
-  "homepage": "https://github.com/nelsio/typeops#readme",
+  "homepage": "https://nelsio.github.io/typeops/",
   "engines": {
     "node": ">=26"
   },

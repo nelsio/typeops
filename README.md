@@ -6,7 +6,7 @@
 
 Entraînement à la frappe gamifié pour les admins infra et DevOps : on apprend à taper vite et juste les commandes qu'on utilise vraiment (Rocky Linux, Kubernetes, git, podman, bash, ansible, PowerShell…), avec XP, combos et badges.
 
-Téléchargement : [dernière release](https://github.com/nelsio/typeops/releases/latest) (site statique à servir tel quel) · Nouveautés : [`CHANGELOG.md`](CHANGELOG.md) · Brief complet : [`specs/HANDOFF.md`](specs/HANDOFF.md) · Prototype de référence : [`specs/prototype.html`](specs/prototype.html)
+**Démo : https://nelsio.github.io/typeops/** · Téléchargement : [dernière release](https://github.com/nelsio/typeops/releases/latest) (site statique à servir tel quel) · Nouveautés : [`CHANGELOG.md`](CHANGELOG.md) · Brief complet : [`specs/HANDOFF.md`](specs/HANDOFF.md) · Prototype de référence : [`specs/prototype.html`](specs/prototype.html)
 
 ## Ce que fait TypeOps
 
