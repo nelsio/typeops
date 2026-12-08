@@ -1,0 +1,41 @@
+# Pack Français : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: fr
+name: Français
+prompt: ›
+order: 120
+defaultInMix: false
+lessons:
+  - id: fr-1
+    title: Mots courants
+    items:
+      - c: le la les un une des et en dans pour
+      - c: avec sans sur sous entre vers chez depuis
+      - c: être avoir faire dire pouvoir aller voir savoir
+      - c: très plus moins aussi déjà encore toujours jamais
+      - c: à côté de là où ça été déjà fenêtre
+      - c: mais ou donc or ni car que qui quoi dont
+      - c: bien mal vite tard tôt souvent parfois ici
+      - c: jour nuit matin soir semaine mois année heure
+  - id: fr-2
+    title: Vocabulaire du studio
+    items:
+      - c: rendu animation personnage décor éclairage
+      - c: caméra séquence plan image texture ombre
+      - c: serveur stockage réseau sauvegarde poste
+      - c: pipeline livraison validation correction retour
+      - c: modélisation rigging compositing étalonnage montage
+      - c: storyboard layout blocking lipsync simulation
+      - c: ferme de calcul licence nœud file d'attente
+      - c: version publication dailies retake export
+  - id: fr-3
+    title: Phrases
+    items:
+      - c: Le rendu de la séquence douze est terminé.
+      - c: Le serveur de stockage répond à nouveau.
+      - c: Merci de relancer la ferme de calcul ce soir.
+      - c: Les textures du décor sont sur le partage projets.
+      - c: Le plan quarante-deux part en rendu cette nuit.
+      - c: Pense à publier ta version avant les dailies.
+      - c: Le disque du NAS est presque plein, on archive ?
+      - c: Les nœuds de calcul sont à jour depuis lundi.

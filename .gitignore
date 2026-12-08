@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+test-results/
+playwright-report/
+.cache/
+
+# Dossiers temporaires d'agent
+.tmp/

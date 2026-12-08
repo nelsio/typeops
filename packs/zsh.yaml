@@ -1,0 +1,36 @@
+# Pack zsh : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: zsh
+name: zsh
+prompt: "%"
+order: 100
+lessons:
+  - id: zsh-1
+    title: Globbing & productivité
+    items:
+      - c: setopt autocd extendedglob
+        e: Options pratiques
+      - c: autoload -Uz compinit && compinit
+        e: Active la complétion
+      - c: zstyle ':completion:*' menu select
+        e: Menu de complétion navigable
+      - c: ls **/*.exr(.mh-24)
+        e: EXR modifiés depuis moins de 24 h
+      - c: print -l /projects/*(/om[1,5])
+        e: Les 5 dossiers les plus récents
+      - c: rm -- *.tmp(N)
+        e: Pas d'erreur si aucun fichier
+      - c: for f (*.log) gzip $f
+        e: Boucle courte zsh
+      - c: mv $f ${f:r}.bak
+        e: Nom sans extension + .bak
+      - c: echo ${(U)USER}
+        e: Paramètre en majuscules
+      - c: autoload -Uz zmv && zmv '(*).jpeg' '$1.jpg'
+        e: Renommage en masse
+      - c: alias -g G='| grep -i'
+        e: Alias global
+      - c: dirs -v
+        e: Pile des dossiers
+      - c: print -P '%F{green}%n@%m%f'
+        e: Teste une séquence de prompt

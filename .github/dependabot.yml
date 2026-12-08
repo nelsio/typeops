@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    # ignore:
+    #   # <pourquoi, et quand lever l'exception>
+    #   - dependency-name: <paquet>
+    #     update-types:
+    #       - version-update:semver-major
+    groups:
+      # Svelte et son outillage montent ensemble.
+      svelte:
+        patterns:
+          - svelte
+          - svelte-check
+          - "@sveltejs/*"
+      # Vite et Vitest partagent leur cœur.
+      vite:
+        patterns:
+          - vite
+          - vitest
+      mineures:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      actions-mineures:
+        update-types:
+          - minor
+          - patch

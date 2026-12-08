@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Le nom du job (« ci ») est le contrôle requis par le ruleset.
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Les mêmes commandes que le README et le modèle de PR.
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      # Playwright utilise le Chrome installé (channel: chrome), présent sur ubuntu-latest.
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: rapport-tests
+          path: test-results/

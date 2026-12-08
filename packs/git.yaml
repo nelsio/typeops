@@ -1,0 +1,32 @@
+# Pack Git : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: git
+name: Git
+prompt: ~/pipeline (main) ❯
+order: 40
+lessons:
+  - id: git-1
+    title: Au quotidien
+    items:
+      - c: git status -sb
+        e: État court avec la branche
+      - c: git switch -c feature/render-farm
+        e: Crée et bascule sur une branche
+      - c: git add -p
+        e: Ajoute par morceaux
+      - c: 'git commit -m "fix: quota NFS pour /projects"'
+        e: Commit avec message
+      - c: git pull --rebase origin main
+        e: Récupère en rebasant
+      - c: git push -u origin feature/render-farm
+        e: Pousse et suit la branche
+      - c: git log --oneline --graph --all
+        e: Historique en graphe
+      - c: git diff --staged
+        e: Diff de ce qui est indexé
+      - c: git stash push -m "wip"
+        e: Met de côté le travail en cours
+      - c: git lfs track "*.exr"
+        e: Gère les EXR avec Git LFS
+      - c: git reset --soft HEAD~1
+        e: Défait le dernier commit, garde les fichiers

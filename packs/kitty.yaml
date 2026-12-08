@@ -1,0 +1,51 @@
+# Pack kitty : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: kitty
+name: kitty
+prompt: ❯
+order: 20
+lessons:
+  - id: kitty-1
+    title: Kittens & remote control
+    items:
+      - c: kitten ssh render-node-01
+        e: SSH avec terminfo kitty copié automatiquement
+      - c: kitten icat render_0042.png
+        e: Affiche une image dans le terminal
+      - c: kitten diff old.conf new.conf
+        e: Diff côte à côte avec coloration
+      - c: kitten themes
+        e: Choisit un thème de couleurs
+      - c: kitty @ ls
+        e: Liste fenêtres et onglets (remote control)
+      - c: kitty @ set-font-size 14
+        e: Change la taille de police à chaud
+      - c: kitty @ launch --type=tab --title logs
+        e: Ouvre un onglet nommé
+      - c: kitty --session ~/.config/kitty/ops.session
+        e: Démarre une session prédéfinie
+  - id: kitty-2
+    title: kitty.conf
+    items:
+      - c: font_family JetBrains Mono
+        e: Police du terminal
+      - c: scrollback_lines 10000
+        e: Taille de l'historique
+      - c: enable_audio_bell no
+        e: Coupe la cloche
+      - c: allow_remote_control yes
+        e: Autorise kitty @
+      - c: enabled_layouts splits,stack,tall
+        e: Layouts disponibles
+      - c: map ctrl+shift+enter new_window
+        e: Nouvelle fenêtre dans l'onglet
+      - c: map ctrl+shift+t new_tab
+        e: Nouvel onglet
+      - c: map f5 launch --location=hsplit
+        e: Split horizontal
+      - c: map f6 launch --location=vsplit
+        e: Split vertical
+      - c: tab_bar_style powerline
+        e: Style de barre d'onglets
+      - c: include themes/current-theme.conf
+        e: Inclut un fichier de thème

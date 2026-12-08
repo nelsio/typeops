@@ -1,0 +1,26 @@
+# Pack Ansible : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: ansible
+name: Ansible
+prompt: "[ansible@ctl ~]$"
+order: 70
+lessons:
+  - id: ansible-1
+    title: Ad hoc & playbooks
+    items:
+      - c: ansible all -m ping -i inventory.ini
+        e: Teste la connexion
+      - c: ansible render -m shell -a "uptime" -b
+        e: Commande ad hoc en root
+      - c: ansible-playbook site.yml --check --diff
+        e: Simulation avec diff
+      - c: ansible-playbook deploy.yml -l render -t nfs
+        e: Limite hôtes et tags
+      - c: ansible-vault encrypt group_vars/all/vault.yml
+        e: Chiffre un fichier
+      - c: ansible-galaxy collection install ansible.posix
+        e: Installe une collection
+      - c: ansible-inventory --graph
+        e: Arbre de l'inventaire
+      - c: ansible-doc ansible.builtin.dnf
+        e: Doc d'un module

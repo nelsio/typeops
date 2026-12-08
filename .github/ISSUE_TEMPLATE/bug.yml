@@ -1,0 +1,47 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Numéro de la release, ou commit si lancé depuis les sources.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement
+      placeholder: Firefox 140 sur Windows 11, Safari sur iPhone…
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: obtenu
+    attributes:
+      label: Résultat obtenu
+      description: Une capture d'écran aide beaucoup.
+    validations:
+      required: true
+  - type: textarea
+    id: piece
+    attributes:
+      label: Fichier ou données (facultatif)
+      description: >-
+        Retire avant de joindre ce que tu ne veux pas partager : une issue est publique.

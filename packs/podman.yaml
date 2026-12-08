@@ -1,0 +1,32 @@
+# Pack Podman & Docker : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: podman
+name: Podman & Docker
+prompt: $
+order: 50
+lessons:
+  - id: podman-1
+    title: Conteneurs
+    items:
+      - c: podman ps -a
+        e: Tous les conteneurs
+      - c: podman run -d --name redis -p 6379:6379 redis:7
+        e: Lance Redis en arrière-plan
+      - c: podman exec -it redis redis-cli
+        e: Ouvre redis-cli dans le conteneur
+      - c: podman logs -f --tail 100 redis
+        e: Suit les 100 dernières lignes
+      - c: podman build -t registry.local/tools:1.0 .
+        e: Construit une image
+      - c: podman push registry.local/tools:1.0
+        e: Pousse vers le registre
+      - c: podman system prune -af
+        e: Nettoie images et conteneurs inutilisés
+      - c: docker compose up -d
+        e: Démarre la stack compose
+      - c: docker compose logs -f web
+        e: Logs d'un service compose
+      - c: docker inspect --format '{{.State.Status}}' redis
+        e: État via template Go
+      - c: docker stats --no-stream
+        e: Conso CPU/RAM instantanée

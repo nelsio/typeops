@@ -1,0 +1,55 @@
+# Pack Proxmox VE : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: proxmox
+name: Proxmox VE
+prompt: root@pve01:~#
+order: 80
+lessons:
+  - id: proxmox-1
+    title: VM & conteneurs
+    items:
+      - c: qm list
+        e: Liste les VM du nœud
+      - c: qm start 104
+        e: Démarre la VM 104
+      - c: qm shutdown 104 --timeout 60
+        e: Arrêt propre avec délai
+      - c: qm config 104
+        e: Configuration d'une VM
+      - c: qm set 104 --memory 32768 --cores 16
+        e: Change RAM et cœurs
+      - c: qm snapshot 104 avant-maj
+        e: Crée un snapshot
+      - c: qm rollback 104 avant-maj
+        e: Revient au snapshot
+      - c: qm clone 9000 120 --name render-node-20 --full
+        e: Clone complet d'un template
+      - c: qm migrate 104 pve02 --online
+        e: Migration à chaud vers pve02
+      - c: pct list
+        e: Liste les conteneurs LXC
+      - c: pct enter 201
+        e: Shell dans le conteneur 201
+      - c: pct set 201 -mp0 /tank/projects,mp=/mnt/projects
+        e: Monte un dossier de l'hôte
+  - id: proxmox-2
+    title: Cluster, stockage & sauvegardes
+    items:
+      - c: pvecm status
+        e: État du cluster et du quorum
+      - c: pvecm nodes
+        e: Nœuds du cluster
+      - c: pvesm status
+        e: État des stockages
+      - c: pvesh get /cluster/resources --type vm
+        e: Interroge l'API en CLI
+      - c: vzdump 104 --storage pbs01 --mode snapshot --compress zstd
+        e: Sauvegarde vers PBS
+      - c: ha-manager status
+        e: État de la haute dispo
+      - c: zpool status -x
+        e: Santé des pools ZFS
+      - c: pveam update
+        e: Rafraîchit les templates LXC
+      - c: pveversion -v
+        e: Versions des paquets Proxmox

@@ -1,0 +1,45 @@
+# Pack Salt : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: salt
+name: Salt
+prompt: "[salt@master ~]$"
+order: 90
+lessons:
+  - id: salt-1
+    title: Ciblage & modules
+    items:
+      - c: salt '*' test.ping
+        e: Teste tous les minions
+      - c: salt-key -L
+        e: Liste les clés des minions
+      - c: salt-key -a render-node-21
+        e: Accepte la clé d'un minion
+      - c: salt 'render-*' cmd.run 'uptime'
+        e: Commande sur un groupe
+      - c: salt -G 'os:Rocky' pkg.upgrade
+        e: Cible par grain
+      - c: salt '*' grains.item os osrelease
+        e: Lit des grains
+      - c: salt 'nas*' disk.usage
+        e: Espace disque des NAS
+      - c: salt '*' service.restart sshd
+        e: Redémarre un service
+  - id: salt-2
+    title: States & pillars
+    items:
+      - c: salt '*' state.apply
+        e: Applique le highstate
+      - c: salt 'render-*' state.apply nfs test=True
+        e: Simule un state
+      - c: salt '*' saltutil.refresh_pillar
+        e: Recharge les pillars
+      - c: salt '*' pillar.get nas:server
+        e: Lit une valeur de pillar
+      - c: salt-run jobs.list_jobs
+        e: Jobs récents
+      - c: salt-run manage.down
+        e: Minions injoignables
+      - c: salt-call --local state.apply -l debug
+        e: Exécution locale en debug
+      - c: salt 'render-*' state.show_sls nfs
+        e: Affiche le state compilé sans l'appliquer

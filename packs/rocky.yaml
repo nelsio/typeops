@@ -1,0 +1,80 @@
+# Pack Rocky Linux : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: rocky
+name: Rocky Linux
+prompt: "[ops@rocky9 ~]$"
+order: 10
+lessons:
+  - id: rocky-1
+    title: Paquets & services
+    items:
+      - c: sudo dnf update -y
+        e: Met à jour tous les paquets du système
+      - c: dnf search htop
+        e: Cherche un paquet dans les dépôts
+      - c: sudo dnf install -y epel-release
+        e: Active le dépôt EPEL
+      - c: dnf provides /usr/bin/rsync
+        e: Trouve le paquet qui fournit un fichier
+      - c: sudo dnf history undo last
+        e: Annule la dernière transaction dnf
+      - c: rpm -qa | grep kernel
+        e: Liste les noyaux installés
+      - c: systemctl status sshd
+        e: Affiche l'état du service SSH
+      - c: sudo systemctl enable --now chronyd
+        e: Active au boot et démarre chronyd
+      - c: systemctl list-units --type=service --state=failed
+        e: Liste les services en échec
+      - c: journalctl -u nfs-server -f
+        e: Suit les logs du serveur NFS
+  - id: rocky-2
+    title: Firewall & SELinux
+    items:
+      - c: sudo firewall-cmd --get-active-zones
+        e: Zones firewalld actives
+      - c: sudo firewall-cmd --permanent --add-service=nfs
+        e: Ouvre NFS de façon permanente
+      - c: sudo firewall-cmd --permanent --add-port=8080/tcp
+        e: Ouvre un port TCP
+      - c: sudo firewall-cmd --reload
+        e: Recharge la configuration du pare-feu
+      - c: sudo firewall-cmd --list-all
+        e: Affiche la configuration de la zone
+      - c: getenforce
+        e: Mode SELinux courant
+      - c: sestatus
+        e: État détaillé de SELinux
+      - c: ls -Z /srv/render
+        e: Affiche les contextes SELinux
+      - c: sudo semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"
+        e: Déclare un contexte persistant
+      - c: sudo restorecon -Rv /srv/www
+        e: Réapplique les contextes SELinux
+      - c: sudo setsebool -P httpd_can_network_connect on
+        e: Active un booléen SELinux
+      - c: sudo ausearch -m avc -ts recent
+        e: Refus SELinux récents
+  - id: rocky-3
+    title: Stockage & réseau
+    items:
+      - c: lsblk -f
+        e: Disques, partitions et systèmes de fichiers
+      - c: df -hT /mnt/projects
+        e: Espace libre du montage projets
+      - c: sudo mount -t nfs4 nas01:/projects /mnt/projects
+        e: Monte le partage NFS du NAS
+      - c: sudo lvextend -r -L +500G /dev/vg_data/lv_render
+        e: Agrandit un LV et son FS
+      - c: ip -br a
+        e: Adresses IP en format court
+      - c: ss -tulpn
+        e: Ports en écoute et processus
+      - c: nmcli con show
+        e: Connexions NetworkManager
+      - c: sudo hostnamectl set-hostname render-node-042
+        e: Renomme la machine
+      - c: sudo timedatectl set-timezone Europe/Paris
+        e: Règle le fuseau horaire
+      - c: rsync -avh --progress /scratch/ nas01:/archive/
+        e: Archive le scratch vers le NAS

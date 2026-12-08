@@ -1,0 +1,74 @@
+# Pack Kubernetes : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: k8s
+name: Kubernetes
+prompt: k8s ❯
+order: 30
+lessons:
+  - id: k8s-1
+    title: kubectl de base
+    items:
+      - c: kubectl get nodes -o wide
+        e: Nœuds avec IP et version
+      - c: kubectl get pods -A
+        e: Pods de tous les namespaces
+      - c: kubectl config get-contexts
+        e: Contextes disponibles
+      - c: kubectl config use-context prod-cluster
+        e: Bascule de cluster
+      - c: kubectl config set-context --current --namespace=render
+        e: Namespace par défaut
+      - c: kubectl describe pod deadline-worker-0
+        e: Détail et événements d'un pod
+      - c: kubectl logs -f deploy/deadline-web
+        e: Suit les logs d'un déploiement
+      - c: kubectl exec -it deadline-worker-0 -- bash
+        e: Shell dans un pod
+      - c: kubectl apply -f manifests/
+        e: Applique un dossier de manifests
+      - c: kubectl get events --sort-by=.metadata.creationTimestamp
+        e: Événements triés
+  - id: k8s-2
+    title: Déploiements & maintenance
+    items:
+      - c: kubectl scale deploy/web --replicas=5
+        e: Passe à 5 réplicas
+      - c: kubectl set image deploy/web nginx=nginx:1.27.3
+        e: Change l'image
+      - c: kubectl rollout status deploy/web
+        e: Suit le déploiement
+      - c: kubectl rollout undo deploy/web
+        e: Revient à la révision précédente
+      - c: kubectl port-forward svc/web 8080:80
+        e: Redirige un port local
+      - c: kubectl top pods --sort-by=memory
+        e: Pods les plus gourmands
+      - c: kubectl cordon render-node-07
+        e: Plus de nouveaux pods sur ce nœud
+      - c: kubectl drain render-node-07 --ignore-daemonsets --delete-emptydir-data
+        e: Vide le nœud
+      - c: kubectl uncordon render-node-07
+        e: Remet le nœud en service
+      - c: kubectl get pod -o jsonpath='{.items[*].metadata.name}'
+        e: Noms des pods en JSONPath
+  - id: k8s-3
+    title: Helm
+    items:
+      - c: helm repo add bitnami https://charts.bitnami.com/bitnami
+        e: Ajoute un dépôt de charts
+      - c: helm repo update
+        e: Rafraîchit les index
+      - c: helm search repo postgresql
+        e: Cherche une chart
+      - c: helm install pg bitnami/postgresql -n db --create-namespace
+        e: Installe une release
+      - c: helm upgrade --install grafana grafana/grafana -f values.yaml
+        e: Installe ou met à jour
+      - c: helm list -A
+        e: Releases de tous les namespaces
+      - c: helm history grafana
+        e: Révisions d'une release
+      - c: helm rollback grafana 2
+        e: Revient à la révision 2
+      - c: helm show values grafana/grafana > values.yaml
+        e: Exporte les valeurs par défaut

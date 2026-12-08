@@ -1,0 +1,30 @@
+# Pack Bash : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: bash
+name: Bash
+prompt: $
+order: 60
+lessons:
+  - id: bash-1
+    title: Admin au quotidien
+    items:
+      - c: du -sh /projects/* | sort -rh | head -20
+        e: Les 20 plus gros dossiers
+      - c: find /projects -name "*.tmp" -mtime +7 -delete
+        e: Purge les .tmp de plus de 7 jours
+      - c: grep -rn "ERROR" /var/log/render/ --include="*.log"
+        e: Cherche les erreurs
+      - c: for n in node{01..08}; do ssh $n uptime; done
+        e: Boucle sur les nœuds
+      - c: "awk -F: '$3 >= 1000 {print $1}' /etc/passwd"
+        e: Utilisateurs humains
+      - c: sed -i 's/old-nas/nas01/g' /etc/fstab
+        e: Remplacement en place
+      - c: tar -czf shots_$(date +%F).tar.gz shots/
+        e: Archive datée
+      - c: chmod -R g+rwX /projects/film01
+        e: Droits groupe récursifs
+      - c: '[[ -d /mnt/projects ]] || echo "NAS absent"'
+        e: Test de montage
+      - c: watch -n 2 nvidia-smi
+        e: Surveille les GPU

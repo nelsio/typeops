@@ -1,0 +1,28 @@
+# Pack PowerShell : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+id: ps
+name: PowerShell
+prompt: PS C:\>
+order: 110
+lessons:
+  - id: ps-1
+    title: Postes Windows
+    items:
+      - c: Get-Service -Name Spooler | Restart-Service
+        e: Redémarre le spouleur
+      - c: Get-Process | Sort-Object CPU -Descending | Select-Object -First 10
+        e: Top CPU
+      - c: Test-NetConnection nas01 -Port 445
+        e: Teste l'accès SMB
+      - c: Get-ChildItem \\nas01\projects -Recurse -Filter *.ma
+        e: Cherche des scènes Maya
+      - c: Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion
+        e: GPU et pilote
+      - c: Invoke-Command -ComputerName WS-ANIM-12 -ScriptBlock { Get-Volume }
+        e: Commande à distance
+      - c: Get-Content .\render.log -Tail 20 -Wait
+        e: Équivalent de tail -f
+      - c: winget upgrade --all
+        e: Met à jour les logiciels
+      - c: robocopy D:\cache \\nas01\cache /MIR /MT:16
+        e: Miroir multi-thread

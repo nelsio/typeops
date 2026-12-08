@@ -1,0 +1,16 @@
+name: Idée d'évolution
+description: Un besoin que l'outil ne couvre pas encore.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Besoin
+      description: Ce qui te manque ou te ralentit.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Proposition
+      description: Ce que tu imagines (facultatif si le besoin suffit).

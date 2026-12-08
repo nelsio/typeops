@@ -1,0 +1,44 @@
+{
+  "name": "typeops",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Entraînement à la frappe gamifié, orienté DevOps / admin infra",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelsio/typeops.git"
+  },
+  "homepage": "https://github.com/nelsio/typeops#readme",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate-packs": "vitest run tests/content.test.ts",
+    "e2e": "playwright test",
+    "dictionary": "node scripts/build-dictionary.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/sora": "^5.3.1",
+    "idb-keyval": "^6.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^24.19.4",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

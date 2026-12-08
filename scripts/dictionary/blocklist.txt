@@ -1,0 +1,10 @@
+# Mots jamais retenus depuis les listes de fréquence (sous-titres : interjections,
+# fragments de contractions, grossièretés). Un mot par ligne ou séparés par des espaces.
+# Fragments de contractions anglaises
+didn doesn isn wasn aren weren hasn haven hadn couldn wouldn shouldn mustn ain don won ll ve re
+# Interjections et oral
+oh uh um hmm huh hey yeah yep nope okay ok ah aw ha hah wow whoa gonna wanna gotta ya yo mm mmm sh shh ow oops
+euh hein bah ben hé oh ah ouais ouah pff bof ouf ohé dis-donc
+# Grossièretés et injures
+fuck fucking fucked fucker shit shitty bitch bitches bastard asshole ass damn dammit goddamn dick cock pussy cunt crap slut whore piss pissed bullshit motherfucker jerk
+merde merdique putain pute salope salaud connard connasse conne con cons couille couilles enculé enfoiré bordel chier foutre foutu bite nique niquer branleur pédé pétasse

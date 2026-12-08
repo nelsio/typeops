@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeOps – prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un outil d'entraînement ludique mais sérieux, pour quelqu'un qui vit dans le terminal.
+   IDEA: la page se comporte comme une fenêtre kitty : onglets, prompt, sortie qui défile, Entrée pour "exécuter".
+   PICTURE: le terminal, puis un clavier virtuel coloré par doigt qui montre la touche suivante.
+   COLOUR and TYPE: vert Rocky en dominante, corail pour le combo, rouge pour les erreurs ; Sora pour l'interface, JetBrains Mono pour la frappe.
+   LAYOUT: barre joueur, puis colonne modes/packs à gauche et terminal + clavier + stats à droite ; empilé sous 900px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef2f0,#0c1113);--panel:light-dark(#ffffff,#141b1e);--ink:light-dark(#12181b,#e7eef0);
+ --mut:light-dark(#5a6a6f,#8c9ca1);--line:light-dark(#d4dedb,#243035);--acc:light-dark(#0c8a5e,#3ddc97);
+ --acc-soft:light-dark(#d8f1e6,#173a2d);--hot:#ff6b4a;--bad:#ef4b55;
+ --term:#0b0f11;--tink:#d6e1e4;--tdim:#6f8389}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:40px;padding:6px 14px}
+select{font-size:16px;padding:6px 8px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#06140e);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1280px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-bottom:14px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em}.brand b{color:var(--acc)}
+.player{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px}
+.lvl{display:flex;align-items:center;gap:10px}
+.lvl .n{width:42px;height:42px;border-radius:12px;background:var(--acc);color:light-dark(#fff,#06140e);display:grid;place-items:center;font-weight:800;font-size:18px}
+.xpbar{width:min(200px,40vw);height:8px;border-radius:9px;background:var(--line);overflow:hidden}.xpbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.pill{padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav.tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.seg button{padding:4px 6px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{order:2}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.packs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.packs button{min-height:34px;padding:4px 10px;font-size:13px}
+.packs button[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--ink);font-weight:600}
+.les{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.les.on{border-color:var(--acc);background:var(--acc-soft)}
+.les .t{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.les .m{font-size:12.5px;color:var(--mut)}
+.grp{font-size:12px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+.bar{height:5px;background:var(--line);border-radius:5px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+h3{font-size:13px;margin:4px 0 8px;color:var(--mut);font-weight:600}
+.full{width:100%;margin-top:6px}
+.chk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-bottom:10px}
+.chk label,label.opt{display:flex;align-items:center;gap:8px;font-size:14px;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.small{font-size:13px;color:var(--mut)}
+/* terminal */
+.term{background:var(--term);color:var(--tink);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -20px #0008;position:relative}
+.tbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#151c1f;font:13px JetBrains Mono,monospace;color:var(--tdim)}
+.tbar .tab{background:var(--term);color:var(--tink);padding:4px 10px;border-radius:8px 8px 0 0;white-space:nowrap}
+.tbar #tTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbar .sp{flex:1}
+.screen{padding:16px 18px 10px;font:clamp(16px,1.9vw,22px)/1.55 "JetBrains Mono",ui-monospace,monospace;min-height:250px;cursor:text}
+.out{color:var(--tdim);font-size:.72em;max-height:130px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:10px}
+.out div{white-space:pre-wrap;word-break:break-all}.out .ok{color:#3ddc97}
+.out em{font-style:normal;color:#55666b}
+.cur{white-space:pre-wrap;word-break:break-all}
+.pr{color:#3ddc97;margin-right:.6ch}
+.c-ok{color:#e9f3f5}.c-todo{color:#5c6e73}.c-bad{color:#fff;background:var(--bad);border-radius:3px}
+.c-x{color:#fff;background:#8a2129;border-radius:3px}
+.caret{box-shadow:inset 0 -3px 0 var(--hot)}
+.hint{margin-top:14px;font-size:.62em;color:var(--tdim);display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.hint b{color:#9fb0b5;font-weight:600}.hint .nk{color:#ffd2c7}
+.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#ki{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px}
+.blur{position:absolute;inset:44px 0 0;display:none;place-items:center;background:#0b0f11c0;font:15px Sora,sans-serif;color:#fff}
+.term:not(.focus) .blur{display:grid}
+.sum{text-align:center;padding:24px 10px;font-family:Sora,sans-serif}
+.sum .big{font-size:clamp(34px,5vw,52px);font-weight:800;color:#3ddc97;line-height:1.05}
+.sum p{color:#9fb0b5;font-size:15px}.sum button{margin:6px}
+/* clavier virtuel */
+.kb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.kr{display:flex;gap:4px}
+.k{position:relative;height:40px;border-radius:7px;background:var(--bg);border:1px solid var(--line);border-bottom:3px solid var(--f,var(--line));font:12px "JetBrains Mono",monospace;display:grid;place-items:center;color:var(--ink);transition:background .08s}
+.k b{font-size:14px;font-weight:600}.k i{position:absolute;left:4px;top:1px;font-style:normal;font-size:10px;color:var(--mut)}
+.k s{position:absolute;right:4px;bottom:1px;text-decoration:none;font-size:10px;color:var(--acc)}
+.k.mod{font-family:Sora,sans-serif;font-size:11px;color:var(--mut)}
+.k.home{background:color-mix(in srgb,var(--f) 16%,var(--bg))}
+.k.bump::after{content:'';position:absolute;left:38%;right:38%;bottom:4px;height:2px;border-radius:2px;background:var(--ink);opacity:.55}
+.k.hi{background:var(--f,var(--acc));color:#06140e;border-color:transparent;box-shadow:0 0 0 2px var(--hot);z-index:1}.k.hi i,.k.hi s{color:#06140e}
+.k.mod.hi{background:var(--hot);color:#fff}
+.k.ms::before{content:'';position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--bad)}
+.kleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.kleg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+@media(max-width:560px){.k{height:30px;border-radius:5px}.k i,.k s{display:none}.k b{font-size:11px}.kr{gap:2px}.kb{padding:6px}.k.mod{font-size:0}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat .k2{font-size:12.5px;color:var(--mut)}.stat .v{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1;white-space:nowrap}
+.stat.combo .v{color:var(--hot)}.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.18)}}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.key{font:600 14px JetBrains Mono,monospace;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);border-bottom:3px solid var(--q,var(--line))}
+.key small{color:var(--bad);margin-left:4px}.key.new{outline:2px solid var(--hot)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.row2{grid-template-columns:minmax(0,1fr)}}
+.hands{margin:10px 0 0;padding-left:18px;font-size:13.5px}.hands li{margin:4px 0}
+.prog3{display:flex;gap:6px;margin:6px 0}.prog3 span{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog3 span.ok{background:var(--acc)}.prog3 span.ko{background:var(--hot)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12.5px;color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{position:relative;height:160px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.bdg{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.bdg svg{flex:none}.bdg.off{opacity:.45;filter:grayscale(1)}
+.bdg b{display:block;font-size:14px}.bdg span{font-size:12.5px;color:var(--mut)}
+.toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9}
+.toast div{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;animation:in .3s}
+@keyframes in{from{transform:translateY(12px);opacity:0}}
+.note{font-size:12.5px;color:var(--mut);margin-top:16px}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Type<b>Ops</b></div>
+  <div class="player">
+    <div class="lvl"><div class="n" id="lvN">1</div><div><div id="lvT"><b>Stagiaire</b></div><div class="xpbar"><i id="xpI" style="width:0"></i></div><div style="font-size:12px;color:var(--mut)" id="xpL">0 XP</div></div></div>
+    <span class="pill" id="streak">Série : 0 jour</span>
+    <label class="pill" style="display:flex;gap:6px;align-items:center">Clavier <select id="layout" aria-label="Disposition du clavier" style="min-height:30px;border:0;padding:0 4px;background:transparent"></select></label>
+    <span class="pill" id="sync">Sauvegarde locale</span>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-v="train">S'entraîner</button>
+  <button role="tab" aria-selected="false" data-v="hist">Historique</button>
+  <button role="tab" aria-selected="false" data-v="badges">Badges</button>
+</nav>
+
+<section id="v-train">
+ <div class="grid">
+  <aside class="side">
+   <div class="card">
+    <div class="seg">
+     <button data-side="learn">Apprendre</button><button data-side="lecons">Packs</button><button data-side="mix">Mix</button>
+    </div>
+    <div id="sideBody"></div>
+   </div>
+  </aside>
+  <main>
+   <div class="term" id="term">
+    <div class="tbar"><span class="tab" id="tTab">rocky</span><span id="tTitle"></span><span class="sp"></span><span id="tProg"></span></div>
+    <div class="screen" id="screen"></div>
+    <div class="blur">Clique ici (ou appuie sur une touche) pour taper</div>
+    <input id="ki" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Zone de frappe">
+   </div>
+   <div class="kb" id="kb"></div>
+   <div class="stats">
+    <div class="stat"><div class="k2">Vitesse</div><div class="v" id="sW">0</div></div>
+    <div class="stat"><div class="k2">Précision</div><div class="v" id="sA">100 %</div></div>
+    <div class="stat combo"><div class="k2">Combo</div><div class="v" id="sC">0</div></div>
+    <div class="stat"><div class="k2" id="sXk">XP session</div><div class="v" id="sX">0</div></div>
+   </div>
+   <div class="row2">
+    <div class="card"><h3>Touches à travailler</h3><div class="keys" id="miss"></div><button id="focusBtn">Défi ciblé 60 s</button></div>
+    <div class="card"><h3>Options</h3>
+     <label class="opt"><input type="checkbox" id="oKb"> Afficher le clavier et le doigt à utiliser</label>
+     <label class="opt"><input type="checkbox" id="oBlock"> Bloquer sur erreur</label>
+     <label class="opt"><input type="checkbox" id="oSound"> Son sur erreur</label>
+     <div class="small">Entrée exécute la ligne, Échap termine la session. XP multiplié par le combo : x1,5 à 25, x2 à 50, jusqu'à x3.</div>
+    </div>
+   </div>
+  </main>
+ </div>
+</section>
+
+<section id="v-hist" class="hide">
+ <div class="kpis" id="kpis"></div>
+ <div class="card" style="margin-bottom:12px"><h3>Vitesse des 30 dernières sessions (MPM)</h3><div class="fig" id="fig"><svg id="spark"></svg></div></div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sessions</h3><span><button id="copyBtn">Copier les données (JSON)</button> <button id="wipeBtn">Effacer l'historique</button></span></div>
+  <div id="wipeAsk" class="hide" style="margin:8px 0">Effacer tout l'historique, l'XP et la progression ? <button id="wipeYes" class="pri">Oui, effacer</button> <button id="wipeNo">Annuler</button></div>
+  <table class="stack"><thead><tr><th>Date</th><th>Exercice</th><th>Mode</th><th>Lignes</th><th>MPM</th><th>Précision</th><th>XP</th><th></th></tr></thead><tbody id="hBody"></tbody></table>
+  <p id="hEmpty" style="color:var(--mut)">Aucune session pour l'instant. Tape quelques lignes et reviens ici.</p>
+ </div>
+</section>
+
+<section id="v-badges" class="hide"><div class="badges" id="bdgs"></div></section>
+
+<p class="note">Prototype : la progression est enregistrée dans ce navigateur (localStorage). La saisie marche avec n'importe quel clavier ; le choix de disposition sert au guide des doigts et à l'ordre d'apprentissage.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Contenu : "# Titre de leçon" puis "commande ## explication" ---------- */
+const RAW=[
+['rocky','Rocky Linux','[ops@rocky9 ~]$',String.raw`
+# Paquets & services
+sudo dnf update -y ## Met à jour tous les paquets du système
+dnf search htop ## Cherche un paquet dans les dépôts
+sudo dnf install -y epel-release ## Active le dépôt EPEL
+dnf provides /usr/bin/rsync ## Trouve le paquet qui fournit un fichier
+sudo dnf history undo last ## Annule la dernière transaction dnf
+rpm -qa | grep kernel ## Liste les noyaux installés
+systemctl status sshd ## Affiche l'état du service SSH
+sudo systemctl enable --now chronyd ## Active au boot et démarre chronyd
+systemctl list-units --type=service --state=failed ## Liste les services en échec
+journalctl -u nfs-server -f ## Suit les logs du serveur NFS
+# Firewall & SELinux
+sudo firewall-cmd --get-active-zones ## Zones firewalld actives
+sudo firewall-cmd --permanent --add-service=nfs ## Ouvre NFS de façon permanente
+sudo firewall-cmd --permanent --add-port=8080/tcp ## Ouvre un port TCP
+sudo firewall-cmd --reload ## Recharge la configuration du pare-feu
+sudo firewall-cmd --list-all ## Affiche la configuration de la zone
+getenforce ## Mode SELinux courant
+sestatus ## État détaillé de SELinux
+ls -Z /srv/render ## Affiche les contextes SELinux
+sudo semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?" ## Déclare un contexte persistant
+sudo restorecon -Rv /srv/www ## Réapplique les contextes SELinux
+sudo setsebool -P httpd_can_network_connect on ## Active un booléen SELinux
+sudo ausearch -m avc -ts recent ## Refus SELinux récents
+# Stockage & réseau
+lsblk -f ## Disques, partitions et systèmes de fichiers
+df -hT /mnt/projects ## Espace libre du montage projets
+sudo mount -t nfs4 nas01:/projects /mnt/projects ## Monte le partage NFS du NAS
+sudo lvextend -r -L +500G /dev/vg_data/lv_render ## Agrandit un LV et son FS
+ip -br a ## Adresses IP en format court
+ss -tulpn ## Ports en écoute et processus
+nmcli con show ## Connexions NetworkManager
+sudo hostnamectl set-hostname render-node-042 ## Renomme la machine
+sudo timedatectl set-timezone Europe/Paris ## Règle le fuseau horaire
+rsync -avh --progress /scratch/ nas01:/archive/ ## Archive le scratch vers le NAS
+`],
+['kitty','kitty','❯',String.raw`
+# Kittens & remote control
+kitten ssh render-node-01 ## SSH avec terminfo kitty copié automatiquement
+kitten icat render_0042.png ## Affiche une image dans le terminal
+kitten diff old.conf new.conf ## Diff côte à côte avec coloration
+kitten themes ## Choisit un thème de couleurs
+kitty @ ls ## Liste fenêtres et onglets (remote control)
+kitty @ set-font-size 14 ## Change la taille de police à chaud
+kitty @ launch --type=tab --title logs ## Ouvre un onglet nommé
+kitty --session ~/.config/kitty/ops.session ## Démarre une session prédéfinie
+# kitty.conf
+font_family JetBrains Mono ## Police du terminal
+scrollback_lines 10000 ## Taille de l'historique
+enable_audio_bell no ## Coupe la cloche
+allow_remote_control yes ## Autorise kitty @
+enabled_layouts splits,stack,tall ## Layouts disponibles
+map ctrl+shift+enter new_window ## Nouvelle fenêtre dans l'onglet
+map ctrl+shift+t new_tab ## Nouvel onglet
+map f5 launch --location=hsplit ## Split horizontal
+map f6 launch --location=vsplit ## Split vertical
+tab_bar_style powerline ## Style de barre d'onglets
+include themes/current-theme.conf ## Inclut un fichier de thème
+`],
+['k8s','Kubernetes','k8s ❯',String.raw`
+# kubectl de base
+kubectl get nodes -o wide ## Nœuds avec IP et version
+kubectl get pods -A ## Pods de tous les namespaces
+kubectl config get-contexts ## Contextes disponibles
+kubectl config use-context prod-cluster ## Bascule de cluster
+kubectl config set-context --current --namespace=render ## Namespace par défaut
+kubectl describe pod deadline-worker-0 ## Détail et événements d'un pod
+kubectl logs -f deploy/deadline-web ## Suit les logs d'un déploiement
+kubectl exec -it deadline-worker-0 -- bash ## Shell dans un pod
+kubectl apply -f manifests/ ## Applique un dossier de manifests
+kubectl get events --sort-by=.metadata.creationTimestamp ## Événements triés
+# Déploiements & maintenance
+kubectl scale deploy/web --replicas=5 ## Passe à 5 réplicas
+kubectl set image deploy/web nginx=nginx:1.27.3 ## Change l'image
+kubectl rollout status deploy/web ## Suit le déploiement
+kubectl rollout undo deploy/web ## Revient à la révision précédente
+kubectl port-forward svc/web 8080:80 ## Redirige un port local
+kubectl top pods --sort-by=memory ## Pods les plus gourmands
+kubectl cordon render-node-07 ## Plus de nouveaux pods sur ce nœud
+kubectl drain render-node-07 --ignore-daemonsets --delete-emptydir-data ## Vide le nœud
+kubectl uncordon render-node-07 ## Remet le nœud en service
+kubectl get pod -o jsonpath='{.items[*].metadata.name}' ## Noms des pods en JSONPath
+# Helm
+helm repo add bitnami https://charts.bitnami.com/bitnami ## Ajoute un dépôt de charts
+helm repo update ## Rafraîchit les index
+helm search repo postgresql ## Cherche une chart
+helm install pg bitnami/postgresql -n db --create-namespace ## Installe une release
+helm upgrade --install grafana grafana/grafana -f values.yaml ## Installe ou met à jour
+helm list -A ## Releases de tous les namespaces
+helm history grafana ## Révisions d'une release
+helm rollback grafana 2 ## Revient à la révision 2
+helm show values grafana/grafana > values.yaml ## Exporte les valeurs par défaut
+`],
+['git','Git','~/pipeline (main) ❯',String.raw`
+# Au quotidien
+git status -sb ## État court avec la branche
+git switch -c feature/render-farm ## Crée et bascule sur une branche
+git add -p ## Ajoute par morceaux
+git commit -m "fix: quota NFS pour /projects" ## Commit avec message
+git pull --rebase origin main ## Récupère en rebasant
+git push -u origin feature/render-farm ## Pousse et suit la branche
+git log --oneline --graph --all ## Historique en graphe
+git diff --staged ## Diff de ce qui est indexé
+git stash push -m "wip" ## Met de côté le travail en cours
+git lfs track "*.exr" ## Gère les EXR avec Git LFS
+git reset --soft HEAD~1 ## Défait le dernier commit, garde les fichiers
+`],
+['podman','Podman & Docker','$',String.raw`
+# Conteneurs
+podman ps -a ## Tous les conteneurs
+podman run -d --name redis -p 6379:6379 redis:7 ## Lance Redis en arrière-plan
+podman exec -it redis redis-cli ## Ouvre redis-cli dans le conteneur
+podman logs -f --tail 100 redis ## Suit les 100 dernières lignes
+podman build -t registry.local/tools:1.0 . ## Construit une image
+podman push registry.local/tools:1.0 ## Pousse vers le registre
+podman system prune -af ## Nettoie images et conteneurs inutilisés
+docker compose up -d ## Démarre la stack compose
+docker compose logs -f web ## Logs d'un service compose
+docker inspect --format '{{.State.Status}}' redis ## État via template Go
+docker stats --no-stream ## Conso CPU/RAM instantanée
+`],
+['bash','Bash','$',String.raw`
+# Admin au quotidien
+du -sh /projects/* | sort -rh | head -20 ## Les 20 plus gros dossiers
+find /projects -name "*.tmp" -mtime +7 -delete ## Purge les .tmp de plus de 7 jours
+grep -rn "ERROR" /var/log/render/ --include="*.log" ## Cherche les erreurs
+for n in node{01..08}; do ssh $n uptime; done ## Boucle sur les nœuds
+awk -F: '$3 >= 1000 {print $1}' /etc/passwd ## Utilisateurs humains
+sed -i 's/old-nas/nas01/g' /etc/fstab ## Remplacement en place
+tar -czf shots_$(date +%F).tar.gz shots/ ## Archive datée
+chmod -R g+rwX /projects/film01 ## Droits groupe récursifs
+[[ -d /mnt/projects ]] || echo "NAS absent" ## Test de montage
+watch -n 2 nvidia-smi ## Surveille les GPU
+`],
+['ansible','Ansible','[ansible@ctl ~]$',String.raw`
+# Ad hoc & playbooks
+ansible all -m ping -i inventory.ini ## Teste la connexion
+ansible render -m shell -a "uptime" -b ## Commande ad hoc en root
+ansible-playbook site.yml --check --diff ## Simulation avec diff
+ansible-playbook deploy.yml -l render -t nfs ## Limite hôtes et tags
+ansible-vault encrypt group_vars/all/vault.yml ## Chiffre un fichier
+ansible-galaxy collection install ansible.posix ## Installe une collection
+ansible-inventory --graph ## Arbre de l'inventaire
+ansible-doc ansible.builtin.dnf ## Doc d'un module
+`],
+['proxmox','Proxmox VE','root@pve01:~#',String.raw`
+# VM & conteneurs
+qm list ## Liste les VM du nœud
+qm start 104 ## Démarre la VM 104
+qm shutdown 104 --timeout 60 ## Arrêt propre avec délai
+qm config 104 ## Configuration d'une VM
+qm set 104 --memory 32768 --cores 16 ## Change RAM et cœurs
+qm snapshot 104 avant-maj ## Crée un snapshot
+qm rollback 104 avant-maj ## Revient au snapshot
+qm clone 9000 120 --name render-node-20 --full ## Clone complet d'un template
+qm migrate 104 pve02 --online ## Migration à chaud vers pve02
+pct list ## Liste les conteneurs LXC
+pct enter 201 ## Shell dans le conteneur 201
+pct set 201 -mp0 /tank/projects,mp=/mnt/projects ## Monte un dossier de l'hôte
+# Cluster, stockage & sauvegardes
+pvecm status ## État du cluster et du quorum
+pvecm nodes ## Nœuds du cluster
+pvesm status ## État des stockages
+pvesh get /cluster/resources --type vm ## Interroge l'API en CLI
+vzdump 104 --storage pbs01 --mode snapshot --compress zstd ## Sauvegarde vers PBS
+ha-manager status ## État de la haute dispo
+zpool status -x ## Santé des pools ZFS
+pveam update ## Rafraîchit les templates LXC
+pveversion -v ## Versions des paquets Proxmox
+`],
+['salt','Salt','[salt@master ~]$',String.raw`
+# Ciblage & modules
+salt '*' test.ping ## Teste tous les minions
+salt-key -L ## Liste les clés des minions
+salt-key -a render-node-21 ## Accepte la clé d'un minion
+salt 'render-*' cmd.run 'uptime' ## Commande sur un groupe
+salt -G 'os:Rocky' pkg.upgrade ## Cible par grain
+salt '*' grains.item os osrelease ## Lit des grains
+salt 'nas*' disk.usage ## Espace disque des NAS
+salt '*' service.restart sshd ## Redémarre un service
+# States & pillars
+salt '*' state.apply ## Applique le highstate
+salt 'render-*' state.apply nfs test=True ## Simule un state
+salt '*' saltutil.refresh_pillar ## Recharge les pillars
+salt '*' pillar.get nas:server ## Lit une valeur de pillar
+salt-run jobs.list_jobs ## Jobs récents
+salt-run manage.down ## Minions injoignables
+salt-call --local state.apply -l debug ## Exécution locale en debug
+`],
+['zsh','zsh','%',String.raw`
+# Globbing & productivité
+setopt autocd extendedglob ## Options pratiques
+autoload -Uz compinit && compinit ## Active la complétion
+zstyle ':completion:*' menu select ## Menu de complétion navigable
+ls **/*.exr(.mh-24) ## EXR modifiés depuis moins de 24 h
+print -l /projects/*(/om[1,5]) ## Les 5 dossiers les plus récents
+rm -- *.tmp(N) ## Pas d'erreur si aucun fichier
+for f (*.log) gzip $f ## Boucle courte zsh
+mv $f \${f:r}.bak ## Nom sans extension + .bak
+echo \${(U)USER} ## Paramètre en majuscules
+autoload -Uz zmv && zmv '(*).jpeg' '$1.jpg' ## Renommage en masse
+alias -g G='| grep -i' ## Alias global
+dirs -v ## Pile des dossiers
+print -P '%F{green}%n@%m%f' ## Teste une séquence de prompt
+`],
+['ps','PowerShell','PS C:\\>',String.raw`
+# Postes Windows
+Get-Service -Name Spooler | Restart-Service ## Redémarre le spouleur
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 ## Top CPU
+Test-NetConnection nas01 -Port 445 ## Teste l'accès SMB
+Get-ChildItem \\nas01\projects -Recurse -Filter *.ma ## Cherche des scènes Maya
+Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion ## GPU et pilote
+Invoke-Command -ComputerName WS-ANIM-12 -ScriptBlock { Get-Volume } ## Commande à distance
+Get-Content .\render.log -Tail 20 -Wait ## Équivalent de tail -f
+winget upgrade --all ## Met à jour les logiciels
+robocopy D:\cache \\nas01\cache /MIR /MT:16 ## Miroir multi-thread
+`],
+['fr','Français','›',`
+# Mots courants
+le la les un une des et en dans pour
+avec sans sur sous entre vers chez depuis
+être avoir faire dire pouvoir aller voir savoir
+très plus moins aussi déjà encore toujours jamais
+à côté de là où ça été déjà fenêtre
+# Vocabulaire du studio
+rendu animation personnage décor éclairage
+caméra séquence plan image texture ombre
+serveur stockage réseau sauvegarde poste
+pipeline livraison validation correction retour
+# Phrases
+Le rendu de la séquence douze est terminé.
+Le serveur de stockage répond à nouveau.
+Merci de relancer la ferme de calcul ce soir.
+Les textures du décor sont sur le partage projets.
+`]];
+const PACKS=[],LES={};
+for(const [id,name,prompt,txt] of RAW){const p={id,name,prompt,lessons:[]};let cur=null;
+ for(const ln of txt.split('\n')){const l=ln.trim();if(!l)continue;
+  if(l.startsWith('# ')){cur={id:id+'-'+(p.lessons.length+1),pack:p,title:l.slice(2),items:[]};p.lessons.push(cur);LES[cur.id]=cur;continue}
+  const [c,e]=l.split(' ## ');cur.items.push({c:c.trim().replace(/\\\$\{/g,'${'),e:(e||'').trim(),p:prompt})}
+ PACKS.push(p)}
+const PK=id=>PACKS.find(p=>p.id===id);
+const itemsOf=ids=>PACKS.filter(p=>ids.includes(p.id)).flatMap(p=>p.lessons.flatMap(l=>l.items));
+const TOKENS=[...new Set(PACKS.flatMap(p=>p.lessons.flatMap(l=>l.items.flatMap(i=>i.c.split(/\s+/)))))];
+
+/* ---------- Dictionnaire pour l'apprentissage (mots FR courants + mots tech) ---------- */
+const DICT=[...new Set((`le la les de des du un une et en au aux ce ces se sa son ses sur sous dans par pour avec sans mais ou donc car ni que qui dont il ils elle elles on nous vous je tu me te lui leur mon ma mes ton ta tes est sont fait faire dire dis dit lire lis lit rire fil fils file files fille filles ville vie vide aide aider aile ailes ile ici si oui non sel sale salle seul seule selle elle lisse laisse laisser lisez faites fini finir fin mise mis mise kilo kilos kif ski skis kid jeu jeux jus jade jadis judo juke deux dix dis sise lie lies lier lied side slide disk disque disques fixe fixer fiche ficher idée idées soda sofa solide sold solde soldes jaloux joli jolie jolis joie loi lois lisse lus lue lues les leste dessus dessous désir dessin dessiner fiable fiables avoir aller venir voir tenir mettre prendre donner savoir pouvoir vouloir devoir passer rester sortir partir rendre rendu rendus image images ombre ombres scène scènes plan plans caméra lumière décor texture serveur stockage réseau sauvegarde poste postes ferme calcul tâche tâches projet projets dossier dossiers fichier fichiers partage   liste lister copie copier lancer relancer arrêt démarrer redémarrer mot mots ligne lignes touche touches clavier doigt doigts main mains vite bien mal tout tous toute toutes rien plus moins très trop peu assez encore jamais toujours déjà aussi alors puis après avant pendant depuis entre chez vers comme quand comment pourquoi temps jour jours nuit soir matin semaine heure heures minute minutes seconde secondes travail équipe studio film films série animation personnage personnages modèle modèles rig rigs pose poses clé clés fin début suite reste test tests essai essais erreur erreurs succès valide valider
+file files disk disks kill sed less list link load lock log logs mail make mount move name node nodes path pipe port push pull read root run save scan seed self send set shell size skip sleep sort split stack start stat state status step stop sudo sync tail task test text time tree true type unit user users view wait watch zone fail false field fix flag fold free hash head help hide host idle info init input jail job jobs key keys kernel label line lines mask mode net new null open pack page peer ping pool post proc proxy queue quota raid rate redo regex reload repo reset role rule safe salt scale scope secret shift sign slice slot snap spec swap tag tags tank temp term token trace unix vault volume web yaml zip zsh deploy daemon debug delete diff dir dns docker drain edit else env exec exit export fetch filter find flush fork format gid git grep group gzip halt helm image index inode kube lease lib limit local main mkdir module nfs nice patch pid plan pod pods prune quit raw rename render restore retry rsync scrub serve share ssh sshd ssl sysctl tar tls umask uid unlock update upgrade uptime vim dnf rpm yum qm pct salt minion grain grains pillar highstate kitty kitten tab tabs split layout font theme`).split(/\s+/).filter(Boolean))];
+
+/* ---------- Dispositions de clavier : chaque touche = "base shift alt shift+alt" (espace = vide) ---------- */
+const LAYOUTS={
+ 'azerty-pc':{name:'AZERTY PC',mac:false,iso:true,alt:'AltGr',dead:'^¨~`',rows:[
+  ['²','&1','é2~','"3#',"'4{",'(5[','-6|','è7`','_8\\','ç9^','à0@',')°]','=+}'],
+  ['aA','zZ','eE€','rR','tT','yY','uU','iI','oO','pP','^¨','$£¤'],
+  ['qQ','sS','dD','fF','gG','hH','jJ','kK','lL','mM','ù%','*µ'],
+  ['<>','wW','xX','cC','vV','bB','nN',',?',';.',':/','!§']]},
+ 'azerty-mac':{name:'AZERTY Mac',mac:true,iso:true,alt:'Option',dead:'^¨~`',rows:[
+  ['@#','&1','é2','"3',"'4",'(5{[','§6','è7','!8','ç9','à0',')°}]','-_'],
+  ['aA','zZ','eE','rR','tT','yY','uU','iI','oO','pP','^¨','$*'],
+  ['qQ','sS','dD','fF','gG','hH','jJ','kK','lL |','mM','ù%','`£'],
+  ['<>','wW','xX','cC','vV','bB','nN~',',?',';.',':/ \\','=+']]},
+ 'qwerty-us':{name:'QWERTY US',mac:false,iso:false,alt:'AltGr',dead:'',rows:[
+  ['`~','1!','2@','3#','4$','5%','6^','7&','8*','9(','0)','-_','=+'],
+  ['qQ','wW','eE','rR','tT','yY','uU','iI','oO','pP','[{',']}','\\|'],
+  ['aA','sS','dD','fF','gG','hH','jJ','kK','lL',';:',"'\""],
+  [null,'zZ','xX','cC','vV','bB','nN','mM',',<','.>','/?']]},
+ 'qwertz-de':{name:'QWERTZ DE',mac:false,iso:true,alt:'AltGr',dead:'^´`',rows:[
+  ['^°','1!','2"²','3§³','4$','5%','6&','7/{','8([','9)]','0=}','ß?\\','´`'],
+  ['qQ@','wW','eE€','rR','tT','zZ','uU','iI','oO','pP','üÜ','+*~'],
+  ['aA','sS','dD','fF','gG','hH','jJ','kK','lL','öÖ','äÄ',"#'"],
+  ['<>|','yY','xX','cC','vV','bB','nN','mM',',;','.:','-_']]}};
+const FING=[[0,0,1,2,3,3,6,6,7,8,9,9,9],[0,1,2,3,3,6,6,7,8,9,9,9,9],[0,1,2,3,3,6,6,7,8,9,9,9],[0,0,1,2,3,3,6,6,7,8,9]];
+const FNAME=['auriculaire gauche','annulaire gauche','majeur gauche','index gauche','pouce','pouce','index droit','majeur droit','annulaire droit','auriculaire droit'];
+const FCOL=['#e879a6','#f59e0b','#38bdf8','#3ddc97','#94a3b8','#94a3b8','#3ddc97','#38bdf8','#f59e0b','#e879a6'];
+let KM={};
+const LY=()=>LAYOUTS[S.layout]||LAYOUTS['azerty-pc'];
+function buildMap(){const L=LY();KM={' ':{r:4,i:0,mod:0,f:4}};
+ L.rows.forEach((row,r)=>row.forEach((k,i)=>{if(!k)return;[...k].forEach((ch,m)=>{if(ch===' '||(KM[ch]&&KM[ch].mod<=m))return;KM[ch]={r,i,mod:m,f:FING[r][i]}})}))}
+const modTxt=m=>{const a=LY().alt;return ['','Maj + ',a+' + ',a+' + Maj + '][m]};
+function keyHint(ch){const k=KM[ch];if(!k)return '';if(ch===' ')return 'Espace · pouce';
+ const base=LY().rows[k.r][k.i][0],lab=/\p{L}/u.test(base)?base.toUpperCase():base;
+ return modTxt(k.mod)+'touche '+lab+(LY().dead.includes(ch)?' puis Espace':'')+' · '+FNAME[k.f]}
+
+/* ---------- État persistant ---------- */
+const KEY='typeops.proto.v1';
+const guessLayout=()=>{const mac=/Mac/.test(navigator.platform||'');const l=(navigator.language||'fr').slice(0,2);return l==='fr'?(mac?'azerty-mac':'azerty-pc'):l==='de'?'qwertz-de':'qwerty-us'};
+const DEF=()=>({v:1,xp:0,tot:{lines:0,ok:0,err:0,ms:0,sessions:0},best:{wpm:0,combo:0},lessons:{},hist:[],days:[],miss:{},badges:{},flags:{},
+ opt:{block:false,sound:false,kb:true,target:20,lines:3,len:60,minAcc:95,mixLen:20,acc:true,dig:true},pack:'rocky',side:'learn',cur:'learn',pending:null,layout:guessLayout(),learn:{},mixSel:['rocky','kitty','k8s','git','podman','bash','ansible','proxmox','salt','zsh','ps'],mix:null});
+let S=DEF();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1){S=Object.assign(DEF(),j);S.opt=Object.assign(DEF().opt,j.opt)}}catch(e){}
+let canStore=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false}$('#sync').textContent=canStore?'Sauvegarde locale ✓':'Non sauvegardé'};
+buildMap();
+
+/* ---------- Apprentissage progressif ---------- */
+const ORDER=[[2,3],[2,6],[2,2],[2,7],[2,1],[2,8],[1,2],[1,7],[2,0],[2,9],[1,3],[1,6],[2,4],[2,5],[1,1],[1,8],[1,4],[1,5],[1,0],[1,9],[3,4],[3,7],[3,3],[3,8],[3,2],[3,9],[3,5],[3,6],[3,1],[3,10]];
+let STG=null;
+function stages(){if(STG)return STG;const L=LY(),st=[],seen=new Set();
+ const add=s=>{s=[...s].filter(c=>KM[c]&&!seen.has(c)).join('');if(!s)return;[...s].forEach(c=>seen.add(c));st.push(s)};
+ for(const [r,i] of ORDER){const k=L.rows[r][i];if(k&&/[a-z]/.test(k[0]))add(k[0])}
+ for(const row of L.rows)for(const k of row)if(k&&/[a-z]/.test(k[0]))add(k[0]);
+ add('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+ for(const c of '-./_:=|$~"\'@>{}[]*#<!?,;()&+%\\^`')add(c);
+ if(S.opt.acc)for(const c of 'éèàçùüöäß')add(c);
+ if(S.opt.dig)add('0123456789');return STG=st}
+const LS=()=>S.learn[S.layout]||(S.learn[S.layout]={n:8,recent:[],keys:{},lines:0});
+const learnSet=()=>{const st=stages(),n=Math.min(LS().n,st.length);return new Set([' ',...st.slice(0,n).join('')])};
+function genLearn(){
+ const U=learnSet(),st=stages(),L=LS(),focus=st[Math.min(L.n,st.length)-1];
+ const frags=[];for(const t of TOKENS){let run='';for(const ch of t+'\u0000'){if(U.has(ch))run+=ch;else{if(run.length>=2)frags.push(run.slice(0,12));run=''}}}
+ const uf=[...new Set(frags)];frags.length=0;frags.push(...uf);
+ const withF=frags.filter(f=>[...focus].some(c=>f.includes(c)));
+ const ua=[...U].filter(c=>c!==' ');
+ const pseudo=()=>{const n=2+Math.floor(Math.random()*3),fp=Math.floor(Math.random()*n);let s='';for(let i=0;i<n;i++)s+=i===fp?rnd([...focus]):rnd(ua);return s};
+ const words=learnWords(U),wf=words.filter(x=>[...focus].some(c=>x.includes(c))),caps=U.has('A');
+ const w=[];let len=0;while(len<(S.opt.len||60)-6){const r=Math.random();let x;
+  if(r<.35&&wf.length)x=rnd(wf);else if(r<.6&&words.length>=5)x=rnd(words);
+  else if(r<.8&&withF.length)x=rnd(withF);else if(r<.9&&frags.length>=8)x=rnd(frags);else x=pseudo();
+  if(caps&&Math.random()<.2&&/[a-z]/.test(x[0]))x=x[0].toUpperCase()+x.slice(1);
+  w.push(x);len+=x.length+1}
+ return {c:w.join(' '),e:words.length>=5?'Mots et morceaux de commandes avec tes touches débloquées':'Morceaux de commandes avec tes touches débloquées',p:'learn ❯',focus}}
+const learnWords=U=>DICT.filter(x=>[...x].every(c=>U.has(c)));
+
+/* ---------- Gamification ---------- */
+const TITLES=['Stagiaire','Junior Ops','Admin sys','Admin confirmé','SRE','Platform engineer','Kube wizard','Root'];
+const lvl=x=>Math.floor(Math.sqrt(x/60))+1, xpAt=l=>60*(l-1)**2;
+const streak=()=>{const set=new Set(S.days);let d=new Date(),n=0;if(!set.has(dayKey(d)))d.setDate(d.getDate()-1);while(set.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n};
+const packDone=id=>PK(id).lessons.every(l=>S.lessons[l.id]?.done);
+const C=()=>S.cnt||(S.cnt={perfect:0,chrono:0,mix:0,alt:0,pipe:0});
+const allDone=()=>PACKS.every(p=>packDone(p.id));
+const learnLines=()=>Object.values(S.learn).reduce((t,l)=>t+(l.lines||0),0);
+const B=(cat,list)=>list.map(b=>[...b,cat]);
+const BADGES=[
+ ...B('Premiers pas',[
+ ['first','Premier prompt','Valider ta première ligne',()=>S.tot.lines>=1],
+ ['sess10','Habitué','10 sessions enregistrées',()=>S.tot.sessions>=10],
+ ['time60','Une heure au clavier','60 minutes de frappe active',()=>S.tot.ms>=3.6e6]]),
+ ...B('Volume',[
+ ['l100','Centurion','100 lignes validées',()=>S.tot.lines>=100],
+ ['l500','Demi-millier','500 lignes validées',()=>S.tot.lines>=500],
+ ['l1000','Marathon','1 000 lignes validées',()=>S.tot.lines>=1000],
+ ['l5000','Uptime 99,9 %','5 000 lignes validées',()=>S.tot.lines>=5000],
+ ['k10k','10 000 frappes','10 000 caractères justes',()=>S.tot.ok>=1e4]]),
+ ...B('Niveaux',[
+ ['lv4','Junior Ops','Atteindre le niveau 4',()=>lvl(S.xp)>=4],
+ ['lv7','Admin sys','Atteindre le niveau 7',()=>lvl(S.xp)>=7],
+ ['lv13','SRE','Atteindre le niveau 13',()=>lvl(S.xp)>=13],
+ ['lv19','Kube wizard','Atteindre le niveau 19',()=>lvl(S.xp)>=19],
+ ['lv22','Root','Atteindre le niveau 22',()=>lvl(S.xp)>=22]]),
+ ...B('Vitesse & précision',[
+ ['w30','30 MPM','Session de 5 lignes ou plus à 30 MPM',()=>S.best.wpm>=30],
+ ['w40','40 MPM','Session de 5 lignes ou plus à 40 MPM',()=>S.best.wpm>=40],
+ ['w60','60 MPM','Session de 5 lignes ou plus à 60 MPM',()=>S.best.wpm>=60],
+ ['w80','80 MPM','Session de 5 lignes ou plus à 80 MPM',()=>S.best.wpm>=80],
+ ['w100','Mode turbo','Session de 5 lignes ou plus à 100 MPM',()=>S.best.wpm>=100],
+ ['c50','Combo 50','50 touches justes d\'affilée',()=>S.best.combo>=50],
+ ['c150','Flux tendu','150 touches justes d\'affilée',()=>S.best.combo>=150],
+ ['acc99','Tolérance zéro','Session de 10 lignes ou plus à 99 % de précision',()=>S.flags.acc99],
+ ['perfect','Chirurgien','Terminer une leçon sans erreur',()=>S.flags.perfect],
+ ['perfect5','Bloc opératoire','Terminer 5 leçons sans erreur',()=>C().perfect>=5]]),
+ ...B('Packs',[
+ ['rocky','Rocky solide','Toutes les leçons Rocky Linux',()=>packDone('rocky')],
+ ['kitty','Chat de terminal','Toutes les leçons kitty',()=>packDone('kitty')],
+ ['k8s','Capitaine de cluster','Toutes les leçons Kubernetes',()=>packDone('k8s')],
+ ['git','Historique propre','Toutes les leçons Git',()=>packDone('git')],
+ ['podman','Conteneur étanche','Toutes les leçons Podman & Docker',()=>packDone('podman')],
+ ['bash','Scripteur','Toutes les leçons Bash',()=>packDone('bash')],
+ ['ansible','Idempotent','Toutes les leçons Ansible',()=>packDone('ansible')],
+ ['proxmox','Hyperviseur','Toutes les leçons Proxmox VE',()=>packDone('proxmox')],
+ ['salt','Grain de sel','Toutes les leçons Salt',()=>packDone('salt')],
+ ['zsh','Globber','Toutes les leçons zsh',()=>packDone('zsh')],
+ ['ps','Admin Windows','Toutes les leçons PowerShell',()=>packDone('ps')],
+ ['fr','Belle plume','Toutes les leçons Français',()=>packDone('fr')],
+ ['poly','Polyglotte','Une leçon finie dans 5 packs',()=>PACKS.filter(p=>p.lessons.some(l=>S.lessons[l.id]?.done)).length>=5],
+ ['global','Pack global','Terminer toutes les leçons de tous les packs',allDone]]),
+ ...B('Apprentissage',[
+ ['home','Rangée de repos','Débloquer les 10 premières étapes',()=>LS().n>=10],
+ ['alpha','Alphabet complet','Atteindre l\'étape des majuscules',()=>stages().slice(0,LS().n).join('').includes('A')],
+ ['sym','Maître des symboles','Débloquer toutes les étapes',()=>LS().n>=stages().length],
+ ['learn100','Mémoire musculaire','100 lignes en apprentissage',()=>learnLines()>=100],
+ ['altgr','Doigts de pianiste','200 caractères AltGr / Option justes',()=>C().alt>=200],
+ ['pipe','Plombier','100 pipes | tapés juste',()=>C().pipe>=100]]),
+ ...B('Modes de jeu',[
+ ['mix','Couteau suisse','Terminer un mix de 20 lignes ou plus',()=>S.flags.mix],
+ ['mix40','Tout-terrain','Terminer un mix de 40 lignes',()=>S.flags.mix40],
+ ['chrono','Contre la montre','Terminer un défi chrono',()=>S.flags.chrono],
+ ['chrono10','Sprint','10 lignes ou plus dans un seul chrono',()=>S.flags.chrono10],
+ ['focus','Rééducation','Terminer un défi ciblé',()=>S.flags.focus]]),
+ ...B('Régularité',[
+ ['s3','Régulier','3 jours d\'affilée',()=>streak()>=3],
+ ['s7','Increvable','7 jours d\'affilée',()=>streak()>=7],
+ ['night','Nuit de rendu','Une session entre 23 h et 5 h',()=>S.flags.night],
+ ['weekend','Astreinte du week-end','Une session le samedi ou le dimanche',()=>S.flags.weekend]])];
+const toast=m=>{const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3500)};
+const checkBadges=()=>{for(const [id,n,,f] of BADGES)if(!S.badges[id]&&f()){S.badges[id]=Date.now();toast('Badge débloqué : '+n)}};
+const title=l=>TITLES[Math.min(Math.floor((l-1)/3),7)];
+const addXp=n=>{const a=lvl(S.xp);S.xp+=n;if(lvl(S.xp)>a)toast('Niveau '+lvl(S.xp)+' : '+title(lvl(S.xp)))};
+
+/* ---------- Sessions ---------- */
+let R=null,timer=null,actx=null;
+const newSess=(id,mode,t)=>({lesson:id,mode,title:t,t0:Date.now(),last:0,ms:0,ok:0,err:0,lines:0,xp:0,combo:0,maxc:0,from:0,to:0,done:false});
+const wpm=s=>s.ms>800?Math.round(s.ok/5/(s.ms/60000)):0;
+const acc=s=>s.ok+s.err?Math.round(1000*s.ok/(s.ok+s.err))/10:100;
+function record(s){
+ if(!(s.ok+s.err))return;const w=wpm(s),a=acc(s);
+ S.hist.unshift({t:s.t0,id:s.lesson,title:s.title,mode:s.mode,lines:s.lines,wpm:w,acc:a,xp:s.xp,from:s.from,to:s.to,done:s.done});
+ S.hist=S.hist.slice(0,200);S.tot.sessions++;S.tot.ms+=s.ms;
+ if(s.lines>=5&&w>S.best.wpm)S.best.wpm=w;
+ const h=new Date(s.t0).getHours();if(s.lines>=5&&(h>=23||h<5))S.flags.night=true;
+ if(s.mode==='chrono'&&s.done)S.flags.chrono=true;
+ if(s.mode==='mix'&&s.done&&s.to>=20)S.flags.mix=true;
+ if(s.mode==='mix'&&s.done&&s.to>=40)S.flags.mix40=true;
+ if(s.mode==='mix'&&s.done&&S.mix&&S.mix.packs.length>=PACKS.length)S.flags.mixall=true;
+ if(s.mode==='chrono'&&s.done){C().chrono++;if(s.lines>=10)S.flags.chrono10=true;if(s.lesson==='focus')S.flags.focus=true}
+ if(s.lines>=10&&a>=99)S.flags.acc99=true;
+ const wd=new Date(s.t0).getDay();if(s.lines>=5&&(wd===0||wd===6))S.flags.weekend=true}
+if(S.pending){record(S.pending);S.pending=null;save()}
+function finish(completed){
+ if(!R||R.over)return;clearInterval(timer);const s=R.sess;s.done=!!completed;
+ if(R.kind==='lesson'||R.kind==='mix')s.to=R.idx;
+ record(s);S.pending=null;checkBadges();save();
+ R.over=true;R.summary={w:wpm(s),a:acc(s),xp:s.xp,lines:s.lines,completed};renderAll()}
+function go(r){R=r;R.typed='';R.out=[];R.l0={ok:0,err:0,ms:0};renderAll();focusT()}
+function startLesson(id,restart){
+ finish(false);const L=LES[id];const p=S.lessons[id]||(S.lessons[id]={pos:0,done:false,bw:0});
+ if(restart||p.pos>=L.items.length)p.pos=0;S.cur=id;S.pack=S.pack==='global'?'global':L.pack.id;save();
+ go({kind:'lesson',L,id,tab:L.pack.id,title:L.title,idx:p.pos,items:L.items,sess:Object.assign(newSess(id,'leçon',L.pack.name+' · '+L.title),{from:p.pos})})}
+function startMix(fresh){
+ finish(false);
+ if(fresh||!S.mix||S.mix.done){const pool=itemsOf(S.mixSel);if(!pool.length){toast('Choisis au moins un pack');return}
+  const sh=[...pool].sort(()=>Math.random()-.5),it=[];while(it.length<S.opt.mixLen)it.push(sh[it.length%sh.length]);
+  S.mix={packs:[...S.mixSel],items:it,pos:0,done:false}}
+ const M=S.mix,t='Mix · '+M.packs.map(id=>PK(id)?.name).join(' + ');S.cur='mix';save();
+ go({kind:'mix',tab:'mix',title:t,idx:M.pos,items:M.items,sess:Object.assign(newSess('mix','mix',t),{from:M.pos})})}
+function startChrono(ids,t){
+ finish(false);let pool;
+ if(ids==='focus'){const top=topMiss(5).map(x=>x[0]);pool=itemsOf(PACKS.map(p=>p.id)).filter(i=>top.some(ch=>i.c.includes(ch)));t='Défi ciblé';if(pool.length<3)pool=itemsOf(['rocky'])}
+ else pool=itemsOf(ids);
+ go({kind:'chrono',ids,tab:'chrono',title:t,pick:()=>rnd(pool),items:[rnd(pool)],idx:0,end:0,sess:newSess(Array.isArray(ids)?ids.join('+'):ids,'chrono',t)})}
+function startLearn(){
+ finish(false);S.cur='learn';save();const t='Apprentissage · '+LY().name;
+ go({kind:'learn',tab:'learn',title:t,items:[genLearn()],idx:0,sess:newSess('learn','apprentissage',t)})}
+const cur=()=>R.items[R.idx];
+function tick(){const s=R.sess,n=Date.now();if(s.last)s.ms+=Math.min(n-s.last,3000);s.last=n;
+ if(R.kind==='chrono'&&!R.end){R.end=n+60000;timer=setInterval(()=>{if(Date.now()>=R.end)finish(true);else renderStats()},250)}}
+function beep(){if(!S.opt.sound)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=180;g.gain.value=.05;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.06)}catch(e){}}
+function onInput(){
+ const ki=$('#ki');if(!R||R.over){ki.value='';return}
+ const v=ki.value.replace(/\n/g,''),old=R.typed,tgt=cur().c,s=R.sess,LK=R.kind==='learn'?LS().keys:null;
+ if(v.length>old.length&&v.startsWith(old)){let a=old;
+  for(const ch of v.slice(old.length)){const i=a.length,exp=tgt[i],clean=a===tgt.slice(0,i);tick();
+   if(ch===exp&&clean){s.ok++;S.tot.ok++;s.combo++;if(s.combo>s.maxc)s.maxc=s.combo;if(s.combo>S.best.combo)S.best.combo=s.combo;
+    const m=1+Math.min(4,Math.floor(s.combo/25))*.5;s.xp+=m;addXp(m);if(KM[exp]&&KM[exp].mod&2)C().alt++;if(exp==='|')C().pipe++;if(LK)(LK[exp]=LK[exp]||{ok:0,err:0}).ok++;
+    if(s.combo%25===0)pulse();a+=ch}
+   else{s.err++;S.tot.err++;s.combo=0;beep();
+    if(exp!==undefined&&clean){S.miss[exp]=(S.miss[exp]||0)+1;if(LK)(LK[exp]=LK[exp]||{ok:0,err:0}).err++}
+    if(!S.opt.block)a+=ch}}
+  R.typed=a;ki.value=a}
+ else R.typed=v;
+ renderLine();renderStats();if(s.err!==R.lastErr){R.lastErr=s.err;renderMiss()}}
+function submit(){
+ if(!R||R.over)return;const it=cur();
+ if(R.typed!==it.c){const c=$('#cur');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return}
+ const s=R.sess;s.lines++;S.tot.lines++;s.xp+=5;addXp(5);
+ R.out.push(it);R.typed='';$('#ki').value='';
+ if(!S.days.includes(dayKey()))S.days.push(dayKey());
+ if(R.kind==='lesson'||R.kind==='mix'){R.idx++;s.to=R.idx;
+  const p=R.kind==='lesson'?S.lessons[R.id]:S.mix;p.pos=R.idx;
+  if(R.idx>=R.items.length){p.done=true;s.xp+=50;addXp(50);
+   if(R.kind==='lesson'){if(s.err===0){S.flags.perfect=true;C().perfect++}p.bw=Math.max(p.bw||0,wpm(s))}
+   finish(true);return}}
+ else if(R.kind==='learn'){
+  const l0=R.l0,ok=s.ok-l0.ok,err=s.err-l0.err,ms=s.ms-l0.ms,w=ms>800?ok/5/(ms/60000):0,a=ok+err?100*ok/(ok+err):100,L=LS();
+  L.recent.push({w:Math.round(w),a:Math.round(a)});L.recent=L.recent.slice(-S.opt.lines);L.lines++;
+  const st=stages();
+  if(L.recent.length>=S.opt.lines&&L.recent.slice(-S.opt.lines).every(x=>x.a>=S.opt.minAcc&&x.w>=S.opt.target)&&L.n<st.length){
+   L.n++;L.recent=[];const ns=st[L.n-1];s.xp+=30;addXp(30);
+   toast(ns.length>1?'Nouveau groupe débloqué : '+ns.slice(0,6)+'…':'Nouvelle touche : '+ns+' · '+keyHint(ns))}
+  R.items.push(genLearn());R.idx++}
+ else{R.items.push(R.pick());R.idx++}
+ R.l0={ok:s.ok,err:s.err,ms:s.ms};
+ S.pending=JSON.parse(JSON.stringify(s));checkBadges();save();renderAll()}
+const topMiss=n=>Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const pulse=()=>{const e=$('#sC');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+
+/* ---------- Clavier virtuel ---------- */
+function buildKb(){
+ const L=LY(),key=(id,lab,w,cls='',f)=>`<div class="k ${cls}" data-k="${id}" style="flex:${w} 1 0;${f!==undefined?'--f:'+FCOL[f]:''}">${lab}</div>`;
+ const kk=(r,i)=>{const k=L.rows[r][i];if(!k)return '';const [b,sh,al,sa]=[...k.padEnd(4,' ')];const let_=/\p{L}/u.test(b);
+  const cls=(r===2&&[0,1,2,3,6,7,8,9].includes(i)?'home':'')+(r===2&&(i===3||i===6)?' bump':'');
+  return key(r+'-'+i,`${!let_&&sh!==' '?`<i>${esc(sh)}</i>`:''}<b>${esc(let_?b.toUpperCase():b)}</b>${al!==' '||sa!==' '?`<s>${esc((al+sa).trim())}</s>`:''}`,1,cls,FING[r][i])};
+ const row=(r)=>L.rows[r].map((_,i)=>kk(r,i)).join('');
+ const bottom=L.mac?key('ctl','ctrl',1.25,'mod')+key('alt','option',1.25,'mod')+key('cmd','cmd',1.5,'mod')+key('sp','',6,'',4)+key('cmd2','cmd',1.5,'mod')+key('alt2','option',1.25,'mod')
+  :key('ctl','Ctrl',1.5,'mod')+key('win','Win',1.25,'mod')+key('alt','Alt',1.25,'mod')+key('sp','',6.25,'',4)+key('altgr','AltGr',1.5,'mod')+key('ctl2','Ctrl',1.5,'mod');
+ $('#kb').innerHTML=
+  `<div class="kr">${row(0)}${key('bs','⌫',2,'mod')}</div>`+
+  `<div class="kr">${key('tab','Tab',1.5,'mod')}${row(1)}${L.iso?key('ent','',1.5,'mod'):''}</div>`+
+  `<div class="kr">${key('caps','Verr. maj',1.75,'mod')}${row(2)}${key('ent2','Entrée',L.iso?1.25:2.25,'mod')}</div>`+
+  `<div class="kr">${key('shl','Maj',L.iso?1.25:2.25,'mod')}${row(3)}${key('shr','Maj',2.75,'mod')}</div>`+
+  `<div class="kr">${bottom}</div>`+
+  `<div class="kleg">${[[0,'Auriculaires'],[1,'Annulaires'],[2,'Majeurs'],[3,'Index'],[4,'Pouces']].map(([f,n])=>`<span style="--c:${FCOL[f]}">${n}</span>`).join('')}<span style="--c:transparent">Repères en relief : ${esc(L.rows[2][3][0].toUpperCase())} et ${esc(L.rows[2][6][0].toUpperCase())}</span></div>`;
+ kbMiss()}
+function kbMiss(){document.querySelectorAll('#kb .ms').forEach(e=>e.classList.remove('ms'));
+ for(const [ch,n] of Object.entries(S.miss)){const k=KM[ch];if(k&&n>=3&&k.r<4)$(`#kb [data-k="${k.r}-${k.i}"]`)?.classList.add('ms')}}
+function kbHi(){document.querySelectorAll('#kb .hi').forEach(e=>e.classList.remove('hi'));
+ if(!R||R.over||!S.opt.kb)return '';const t=cur().c,v=R.typed;
+ if(v!==t.slice(0,v.length)){$('#kb [data-k=bs]').classList.add('hi');return 'Corrige avec ⌫'}
+ if(v.length>=t.length){$('#kb [data-k=ent2]').classList.add('hi');return 'Entrée pour exécuter'}
+ const ch=t[v.length],k=KM[ch];if(!k)return 'Caractère hors disposition : '+ch;
+ $(ch===' '?'#kb [data-k=sp]':`#kb [data-k="${k.r}-${k.i}"]`).classList.add('hi');
+ if(k.mod&1)$(k.f<5?'#kb [data-k=shr]':'#kb [data-k=shl]').classList.add('hi');
+ if(k.mod&2){if(LY().mac){$('#kb [data-k=alt]').classList.add('hi');$('#kb [data-k=alt2]').classList.add('hi')}else $('#kb [data-k=altgr]').classList.add('hi')}
+ return keyHint(ch)}
+
+/* ---------- Rendu ---------- */
+function renderTop(){const l=lvl(S.xp),a=xpAt(l),b=xpAt(l+1);
+ $('#lvN').textContent=l;$('#lvT').innerHTML='<b>'+esc(title(l))+'</b>';
+ $('#xpI').style.width=(100*(S.xp-a)/(b-a))+'%';$('#xpL').textContent=Math.floor(S.xp)+' XP · prochain niveau à '+b;
+ const k=streak();$('#streak').textContent='Série : '+k+(k>1?' jours':' jour')}
+const lessonBtn=l=>{const p=S.lessons[l.id]||{pos:0},n=l.items.length,on=R&&R.kind==='lesson'&&R.id===l.id;
+ const st=p.done?'Terminée'+(p.bw?' · record '+p.bw+' MPM':''):p.pos>0?'Reprendre ligne '+(p.pos+1)+'/'+n:n+' lignes';
+ return `<button class="les${on?' on':''}" data-l="${l.id}"><span class="t">${esc(l.title)}<span>${p.done?'✓':''}</span></span><span class="m">${esc(st)}</span><span class="bar"><i style="width:${p.done?100:100*p.pos/n}%"></i></span></button>`};
+function renderSide(){
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===S.side));
+ let h='';
+ if(S.side==='lecons'){
+  h=`<div class="packs"><button aria-pressed="${S.pack==='global'}" data-p="global">Global</button>${PACKS.map(p=>`<button aria-pressed="${p.id===S.pack}" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div>`;
+  if(S.pack==='global'){const all=PACKS.flatMap(p=>p.lessons),dn=all.filter(l=>S.lessons[l.id]?.done).length;
+   h+=`<h3>Pack global · ${dn}/${all.length} leçons terminées</h3>`+PACKS.map(p=>`<div class="grp">${esc(p.name)}</div>`+p.lessons.map(lessonBtn).join('')).join('')}
+  else{const P=PK(S.pack);h+=`<h3>Leçons · ${esc(P.name)}</h3>`+P.lessons.map(lessonBtn).join('')}
+  if(R&&R.kind==='lesson'&&S.lessons[R.id]?.pos>0)h+=`<button data-r="${R.id}" class="full">Recommencer « ${esc(R.L.title)} »</button>`;
+  h+=`<button data-chrono="${S.pack}" class="full">Défi chrono 60 s ${S.pack==='global'?'sur tout':'sur ce pack'}</button>`}
+ else if(S.side==='mix'){const M=S.mix;
+  h=`<h3>Packs à mélanger</h3><div class="chk">${PACKS.map(p=>`<label><input type="checkbox" data-mx="${p.id}" ${S.mixSel.includes(p.id)?'checked':''}> ${esc(p.name)}</label>`).join('')}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button data-mxall="1">Tout</button><button data-mxall="0">Aucun</button>
+  <select id="mixLen" aria-label="Longueur du mix">${[10,20,40].map(n=>`<option value="${n}" ${S.opt.mixLen===n?'selected':''}>${n} lignes</option>`).join('')}</select></div>
+  <button class="pri full" id="mixNew">Nouveau mix</button>
+  ${M&&!M.done?`<button class="full" id="mixRes">Reprendre le mix (${M.pos+1}/${M.items.length})</button>`:''}
+  <button class="full" data-chrono="sel">Chrono 60 s sur la sélection</button>
+  <p class="small">Le mix tire des commandes complètes au hasard dans les packs cochés. Il est sauvegardé ligne par ligne, comme une leçon.</p>`}
+ else{const L=LS(),st=stages(),n=Math.min(L.n,st.length),unl=st.slice(0,n),nx=st[n];
+  const chips=unl.map(g=>[...g].length>3?`<span class="key">${esc(g.slice(0,3))}…</span>`:[...g].map(c=>{const k=L.keys[c],t=k?k.ok+k.err:0,a=t?k.ok/t:1;
+    return `<span class="key${g===st[n-1]?' new':''}" style="--q:${t<10?'var(--line)':a>=.95?'var(--acc)':a>=.85?'#f59e0b':'var(--bad)'}" title="${t?Math.round(100*a)+' % sur '+t+' frappes':'pas encore tapée'}">${esc(c)}</span>`}).join('')).join('');
+  h=`<h3>${esc(LY().name)} · ${n}/${st.length} étapes</h3><div class="bar"><i style="width:${100*n/st.length}%"></i></div>
+  <div class="keys">${chips}</div>
+  <p class="small">${learnWords(learnSet()).length} mots du dictionnaire déjà tapables.</p>
+  <p class="small">${nx?`Prochaine : <b>${esc(nx.length>1?nx.slice(0,6)+'…':nx)}</b>. Débloquée après ${S.opt.lines} ligne${S.opt.lines>1?'s':''} d'affilée à ${S.opt.minAcc} % de précision et ${S.opt.target} MPM.`:'Tout est débloqué : passe aux packs complets.'}</p>
+  <div class="prog3">${Array.from({length:S.opt.lines},(_,i)=>{const x=L.recent.slice(-S.opt.lines)[i];return `<span class="${x?(x.a>=S.opt.minAcc&&x.w>=S.opt.target?'ok':'ko'):''}"></span>`}).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+  <label class="small">Vitesse<br><select id="target" style="width:100%">${[10,15,20,25,30,40,50].map(n=>`<option value="${n}" ${S.opt.target===n?'selected':''}>${n} MPM</option>`).join('')}</select></label>
+  <label class="small">Lignes<br><select id="lines" style="width:100%">${[1,2,3,4,5,7,10].map(n=>`<option value="${n}" ${S.opt.lines===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="small">Précision<br><select id="minAcc" style="width:100%">${[90,95,98,100].map(n=>`<option value="${n}" ${S.opt.minAcc===n?'selected':''}>${n} %</option>`).join('')}</select></label>
+  <label class="small">Longueur de ligne<br><select id="len" style="width:100%">${[[40,'Courte (40)'],[60,'Moyenne (60)'],[90,'Longue (90)'],[130,'Très longue (130)']].map(([n,t])=>`<option value="${n}" ${S.opt.len===n?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <label class="opt"><input type="checkbox" id="oAcc" ${S.opt.acc?'checked':''}> Inclure les accents (é è à ç ù…)</label>
+  <label class="opt"><input type="checkbox" id="oDig" ${S.opt.dig?'checked':''}> Inclure les chiffres</label>
+  <button class="pri full" id="learnGo">${R&&R.kind==='learn'&&!R.over?'Apprentissage en cours':'Continuer l\'apprentissage'}</button>
+  <details style="margin-top:12px" ${L.lines<3?'open':''}><summary style="cursor:pointer;font-weight:600;font-size:14px">Position des mains</summary>
+  <ul class="hands"><li>Index gauche sur <b>${esc(LY().rows[2][3][0].toUpperCase())}</b>, index droit sur <b>${esc(LY().rows[2][6][0].toUpperCase())}</b> : les touches avec un repère en relief.</li>
+  <li>Les autres doigts sur la rangée du milieu : <b>${LY().rows[2].slice(0,4).map(k=>esc(k[0].toUpperCase())).join(' ')}</b> à gauche, <b>${LY().rows[2].slice(6,10).map(k=>esc(k[0].toUpperCase())).join(' ')}</b> à droite.</li>
+  <li>Pouces au-dessus de la barre d'espace, poignets légèrement relevés.</li>
+  <li>Chaque touche se tape avec le doigt de sa couleur, puis le doigt revient sur sa touche de repos.</li>
+  <li>Maj : avec la main opposée à la touche. Regarde l'écran, pas tes mains.</li></ul></details>
+  <button class="full" id="learnReset" style="font-size:13px">Recommencer l'apprentissage sur ce clavier</button>`}
+ $('#sideBody').innerHTML=h}
+function renderLine(){
+ if(!R||R.over)return;const t=cur().c,v=R.typed;let h='';
+ for(let i=0;i<t.length;i++){const ch=t[i];let c='c-todo';if(i<v.length)c=v[i]===ch?'c-ok':'c-bad';
+  h+=`<span class="${c}${i===v.length?' caret':''}">${esc(c==='c-bad'&&ch===' '?'·':ch)}</span>`}
+ if(v.length>t.length)h+=`<span class="c-x">${esc(v.slice(t.length))}</span>`;
+ if(v.length>=t.length)h+='<span class="caret"> </span>';
+ $('#cur').innerHTML=`<span class="pr">${esc(cur().p)}</span>`+h;
+ const kh=kbHi(),e=cur().e;
+ $('#hint').innerHTML=`<span>${e?'# '+esc(e):''}</span><span class="nk">${esc(kh)}</span>`}
+function renderRun(){
+ $('#kb').classList.toggle('hide',!S.opt.kb);
+ if(!R){$('#screen').innerHTML='<div class="sum"><div class="big">Prêt ?</div><p>Choisis un exercice à gauche.</p></div>';return}
+ $('#tTab').textContent=R.tab;$('#tTitle').textContent=R.title;
+ if(R.over){const m=R.summary;$('#tProg').textContent='';kbHi();
+  const next=R.kind==='lesson'?nextLesson(R.id):null;
+  $('#screen').innerHTML=`<div class="sum"><div class="big">${m.w} MPM · ${m.a} %</div><p>${m.completed?(R.kind==='chrono'?'Temps écoulé':'Terminé'):'Session enregistrée'} · ${m.lines} lignes · +${Math.round(m.xp)} XP</p>
+   ${next?`<button class="pri" data-l="${next}">Leçon suivante</button>`:''}<button data-again="1">${R.kind==='chrono'||R.kind==='mix'?'Rejouer':R.kind==='learn'?'Reprendre l\'apprentissage':'Refaire la leçon'}</button></div>`;return}
+ if(!$('#out'))$('#screen').innerHTML='<div class="out" id="out"></div><div class="cur" id="cur"></div><div class="hint" id="hint"></div>';
+ $('#tProg').textContent=R.kind==='lesson'||R.kind==='mix'?(R.idx+1)+' / '+R.items.length:R.kind==='learn'?'étape '+Math.min(LS().n,stages().length)+'/'+stages().length:'';
+ $('#out').innerHTML=R.out.slice(-4).map(o=>`<div><span class="ok">✓</span> ${esc(o.p)} ${esc(o.c)}${o.e&&R.kind!=='learn'?` <em># ${esc(o.e)}</em>`:''}</div>`).join('');
+ renderLine()}
+function renderStats(){
+ const s=R?R.sess:newSess();$('#sW').innerHTML=wpm(s)+' <small style="font-size:14px">MPM</small>';$('#sA').textContent=acc(s)+' %';
+ const m=1+Math.min(4,Math.floor(s.combo/25))*.5;$('#sC').textContent=s.combo+(m>1?' · x'+m:'');
+ if(R&&R.kind==='chrono'&&!R.over){$('#sXk').textContent='Temps restant';$('#sX').textContent=R.end?Math.max(0,Math.ceil((R.end-Date.now())/1000))+' s':'60 s'}
+ else{$('#sXk').textContent='XP session';$('#sX').textContent=Math.round(s.xp)}renderTop()}
+function renderMiss(){const t=topMiss(10);$('#miss').innerHTML=t.length?t.map(([k,n])=>`<span class="key">${k===' '?'espace':esc(k)}<small>${n}</small></span>`).join(''):'<span class="small">Rien encore : les caractères ratés apparaîtront ici.</span>';$('#focusBtn').disabled=!t.length;kbMiss()}
+const nextLesson=id=>{const ids=Object.keys(LES),i=ids.indexOf(id);return ids[i+1]||null};
+const fmtD=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+function renderHist(){
+ const H=S.hist,t=S.tot;
+ $('#kpis').innerHTML=[['Sessions',t.sessions],['Temps de frappe',Math.round(t.ms/60000)+' min'],['Meilleure vitesse',S.best.wpm+' MPM'],['Lignes validées',t.lines]].map(([k,v])=>`<div class="stat"><div class="k2">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+ $('#hEmpty').classList.toggle('hide',H.length>0);
+ let mixShown=false;
+ $('#hBody').innerHTML=H.map(h=>{let act='';
+  if(h.mode==='leçon'){const p=S.lessons[h.id];if(p&&!p.done&&p.pos>0)act=`<button data-l="${esc(h.id)}">Reprendre</button>`}
+  else if(h.mode==='mix'&&!mixShown&&S.mix&&!S.mix.done){mixShown=true;act='<button id="mixRes2">Reprendre</button>'}
+  else if(h.mode==='apprentissage')act='<button data-learn="1">Continuer</button>';
+  return `<tr><td>${esc(fmtD(h.t))}</td><td>${esc(h.title)}</td><td>${esc(h.mode)}</td><td class="n">${h.mode==='leçon'||h.mode==='mix'?esc(h.from+1)+'→'+esc(h.to):esc(h.lines)}</td><td class="n">${esc(h.wpm)}</td><td class="n">${esc(h.acc)} %</td><td class="n">+${esc(Math.round(h.xp))}</td><td>${act}</td></tr>`}).join('');
+ drawSpark()}
+const sp=$('#spark');function drawSpark(){const d=S.hist.slice(0,30).reverse().map(h=>h.wpm),W=sp.clientWidth,Hh=sp.clientHeight;
+ if(!W)return;if(d.length<2){sp.innerHTML=`<text x="8" y="24" fill="currentColor" opacity=".6" font-size="13">Au moins deux sessions pour tracer la courbe.</text>`;return}
+ const mx=Math.max(...d,10),x=i=>16+i*(W-32)/(d.length-1),y=v=>Hh-22-(v/mx)*(Hh-40);
+ sp.innerHTML=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+d.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="var(--acc)"/>`).join('')+`<text x="${x(d.length-1)}" y="${y(d.at(-1))-10}" text-anchor="end" font-size="12" fill="currentColor">${d.at(-1)} MPM</text>`}
+const spRO=new ResizeObserver(drawSpark);spRO.observe($('#fig'));
+function renderBadges(){const cats=[...new Set(BADGES.map(b=>b[4]))],got=BADGES.filter(b=>S.badges[b[0]]).length;
+ $('#bdgs').innerHTML=`<h3 style="grid-column:1/-1;font-size:16px;color:var(--ink)">${got} / ${BADGES.length} badges débloqués</h3>`+cats.map(c=>{const L=BADGES.filter(b=>b[4]===c);return `<h3 style="grid-column:1/-1;margin-top:10px">${esc(c)} · ${L.filter(b=>S.badges[b[0]]).length}/${L.length}</h3>`+L.map(([id,n,d])=>{const on=S.badges[id];
+ return `<div class="bdg${on?'':' off'}"><svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M23 2 44 14v24L23 50 2 38V14z" fill="${on?'var(--acc)':'var(--line)'}"/><path d="M23 9 38 17.5v17L23 43 8 34.5v-17z" fill="none" stroke="#fff" stroke-opacity=".5"/><text x="23" y="31" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="12" fill="#fff">${esc(n.slice(0,2).toUpperCase())}</text></svg><div><b>${esc(n)}</b><span>${esc(d)}${on?' · '+new Date(on).toLocaleDateString('fr-FR'):''}</span></div></div>`}).join('')}).join('')}
+function renderAll(){renderTop();renderSide();renderRun();renderStats();renderMiss();$('#oBlock').checked=S.opt.block;$('#oSound').checked=S.opt.sound;$('#oKb').checked=S.opt.kb}
+
+/* ---------- Événements ---------- */
+const ki=$('#ki'),term=$('#term');
+const focusT=()=>{if(!$('#v-train').classList.contains('hide'))ki.focus({preventScroll:true})};
+term.addEventListener('click',()=>ki.focus());
+ki.addEventListener('focus',()=>term.classList.add('focus'));ki.addEventListener('blur',()=>term.classList.remove('focus'));
+ki.addEventListener('input',e=>{if(!e.isComposing)onInput()});ki.addEventListener('compositionend',onInput);
+ki.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}else if(e.key==='Tab'){e.preventDefault()}else if(e.key==='Escape'){finish(false)}});
+document.addEventListener('keydown',e=>{if(document.activeElement===document.body&&!$('#v-train').classList.contains('hide')&&e.key.length===1&&!e.ctrlKey&&!e.metaKey)ki.focus()});
+$('#layout').innerHTML=Object.entries(LAYOUTS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');$('#layout').value=S.layout;
+$('#layout').onchange=e=>{S.layout=e.target.value;STG=null;buildMap();buildKb();save();if(R&&R.kind==='learn'&&!R.over){R.over=true;startLearn()}else renderAll()};
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.mx){S.mixSel=PACKS.map(p=>p.id).filter(id=>id===t.dataset.mx?t.checked:S.mixSel.includes(id));save()}
+ else if(t.id==='mixLen'){S.opt.mixLen=+t.value;save()}
+ else if(t.id==='target'||t.id==='lines'||t.id==='minAcc'||t.id==='len'){S.opt[t.id]=+t.value;save();if(t.id==='len'&&R&&R.kind==='learn'&&!R.over&&!R.typed){R.items[R.idx]=genLearn();renderRun()}renderSide()}
+ else if(t.id==='oBlock'){S.opt.block=t.checked;save()}else if(t.id==='oSound'){S.opt.sound=t.checked;save()}
+ else if(t.id==='oAcc'||t.id==='oDig'){S.opt[t.id==='oAcc'?'acc':'dig']=t.checked;STG=null;const L=LS();L.n=Math.min(L.n,stages().length);save();if(R&&R.kind==='learn'&&!R.over){R.items[R.idx]=genLearn();R.typed='';$('#ki').value=''}renderAll()}
+ else if(t.id==='oKb'){S.opt.kb=t.checked;save();renderRun()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.side){S.side=d.side;save();renderSide()}
+ else if(d.p){S.pack=d.p;save();renderSide()}
+ else if(d.l){show('train');startLesson(d.l,false)}
+ else if(d.r){startLesson(d.r,true)}
+ else if(d.learn||b.id==='learnGo'){show('train');if(!(R&&R.kind==='learn'&&!R.over))startLearn();else focusT()}
+ else if(d.chrono){const ids=d.chrono==='sel'?S.mixSel:d.chrono==='global'?PACKS.map(p=>p.id):[d.chrono];if(ids.length)startChrono(ids,d.chrono==='sel'?'Chrono · mix':d.chrono==='global'?'Chrono · global':'Chrono · '+PK(d.chrono).name)}
+ else if(d.mxall){S.mixSel=d.mxall==='1'?PACKS.map(p=>p.id):[];save();renderSide()}
+ else if(b.id==='mixNew')startMix(true);
+ else if(b.id==='mixRes'||b.id==='mixRes2'){show('train');startMix(false)}
+ else if(d.again){R.kind==='lesson'?startLesson(R.id,true):R.kind==='mix'?startMix(true):R.kind==='learn'?startLearn():startChrono(R.ids,R.title)}
+ else if(d.v)show(d.v);
+ else if(b.id==='focusBtn')startChrono('focus');
+ else if(b.id==='learnReset'){S.learn[S.layout]={n:8,recent:[],keys:{},lines:0};save();startLearn()}
+ else if(b.id==='wipeBtn')$('#wipeAsk').classList.remove('hide');
+ else if(b.id==='wipeNo')$('#wipeAsk').classList.add('hide');
+ else if(b.id==='wipeYes'){const ly=S.layout;R=null;S=DEF();S.layout=ly;save();$('#wipeAsk').classList.add('hide');renderAll();renderHist()}
+ else if(b.id==='copyBtn'){navigator.clipboard.writeText(JSON.stringify(S,null,1)).then(()=>toast('Données copiées'),()=>toast('Copie refusée par le navigateur'))}});
+function show(v){for(const s of['train','hist','badges'])$('#v-'+s).classList.toggle('hide',s!==v);
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ if(v==='hist')renderHist();if(v==='badges')renderBadges();if(v==='train')focusT()}
+
+/* reprise automatique du dernier exercice */
+buildKb();renderAll();
+if(S.cur==='mix'&&S.mix&&!S.mix.done)startMix(false);
+else if(S.cur&&LES[S.cur])startLesson(S.cur,false);
+else startLearn();
+save();
+}
+</script>
+</body>
+</html>
