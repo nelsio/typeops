@@ -82,6 +82,7 @@ export const BADGES: readonly BadgeDef[] = [
     packBadge('ansible', 'Idempotent', 'Ansible'),
     packBadge('proxmox', 'Hyperviseur', 'Proxmox VE'),
     packBadge('salt', 'Grain de sel', 'Salt'),
+    packBadge('rez', 'Environnement résolu', 'Rez'),
     packBadge('zsh', 'Globber', 'zsh'),
     packBadge('ps', 'Admin Windows', 'PowerShell'),
     packBadge('fr', 'Belle plume', 'Français'),

@@ -167,9 +167,9 @@ describe('badges', () => {
     return { state: s, packs: PACKS, learn: { ...newLearnProgress(), n }, stages, now: new Date(2026, 11, 7, 12) };
   };
 
-  it('52 badges, ids uniques, 8 catégories', () => {
-    expect(BADGES).toHaveLength(52);
-    expect(new Set(BADGES.map((b) => b.id)).size).toBe(52);
+  it('53 badges, ids uniques, 8 catégories', () => {
+    expect(BADGES).toHaveLength(53);
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(53);
     expect(BADGE_CATEGORIES).toHaveLength(8);
   });
 

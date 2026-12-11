@@ -72,3 +72,9 @@ lessons:
         e: Revient à la révision 2
       - c: helm show values grafana/grafana > values.yaml
         e: Exporte les valeurs par défaut
+      - c: helm uninstall pg -n db
+        e: Supprime une release
+      - c: helm get values grafana
+        e: Valeurs appliquées à une release
+      - c: helm template grafana grafana/grafana -f values.yaml
+        e: Génère les manifestes sans installer

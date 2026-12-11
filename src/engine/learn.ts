@@ -16,8 +16,10 @@ export const UPPERCASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 export const SYMBOL_ORDER = '-./_:=|$~"\'@>{}[]*#<!?,;()&+%\\^`';
 export const ACCENTS = 'éèàçùüöäß';
 export const DIGITS = '0123456789';
-/** Étapes débloquées au départ : f j d k s l e i. */
-export const START_STAGES = 8;
+/** Étapes débloquées au départ : f j (les index sur les repères). */
+export const START_STAGES = 2;
+/** En dessous de ce nombre de lettres débloquées, les lignes ne sont faites que de pseudo-mots. */
+export const EARLY_LETTERS = 6;
 export const LEARN_PROMPT = 'learn ❯';
 
 export interface StageOptions {
@@ -120,7 +122,8 @@ export interface LearnItem extends RunItem {
  * Génère une ligne d'apprentissage. Tirage par élément :
  * 35 % mot avec la touche récente, 25 % mot tapable, 20 % fragment avec la touche récente,
  * 10 % autre fragment, 10 % pseudo-mot (2 à 4 lettres) avec la touche récente ;
- * repli si une source est vide. Majuscules débloquées : 20 % des éléments prennent une capitale.
+ * repli si une source est vide. Tant que moins de 6 lettres sont débloquées,
+ * uniquement des pseudo-mots (ancrage des index avant tout). Majuscules débloquées : 20 % des éléments prennent une capitale.
  */
 export function generateLine(p: GenerateParams): LearnItem {
   const rng = p.rng ?? Math.random;
@@ -131,6 +134,7 @@ export function generateLine(p: GenerateParams): LearnItem {
   const frags = commandFragments(p.tokens, unlocked);
   const fragsFocus = frags.filter(hasFocus);
   const letters = [...unlocked].filter((c) => c !== ' ');
+  const early = letters.length < EARLY_LETTERS;
   const words = typableWords(p.dictionary, unlocked);
   const wordsFocus = words.filter(hasFocus);
   const caps = unlocked.has('A');
@@ -146,7 +150,8 @@ export function generateLine(p: GenerateParams): LearnItem {
   while (len < p.length - 6) {
     const r = rng();
     let x: string;
-    if (r < 0.35 && wordsFocus.length) x = pick(rng, wordsFocus);
+    if (early) x = pseudo();
+    else if (r < 0.35 && wordsFocus.length) x = pick(rng, wordsFocus);
     else if (r < 0.6 && words.length >= 5) x = pick(rng, words);
     else if (r < 0.8 && fragsFocus.length) x = pick(rng, fragsFocus);
     else if (r < 0.9 && frags.length >= 8) x = pick(rng, frags);
@@ -157,8 +162,9 @@ export function generateLine(p: GenerateParams): LearnItem {
   }
   return {
     c: parts.join(' '),
-    e:
-      words.length >= 5
+    e: early
+      ? 'Pseudo-mots de 2 à 4 lettres avec tes premières touches'
+      : words.length >= 5
         ? 'Mots et morceaux de commandes avec tes touches débloquées'
         : 'Morceaux de commandes avec tes touches débloquées',
     p: LEARN_PROMPT,

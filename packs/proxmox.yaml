@@ -53,3 +53,30 @@ lessons:
         e: Rafraîchit les templates LXC
       - c: pveversion -v
         e: Versions des paquets Proxmox
+  - id: proxmox-3
+    title: Disques, réseau & templates
+    items:
+      - c: qm disk resize 104 scsi0 +50G
+        e: Agrandit un disque
+      - c: qm disk move 104 scsi0 ceph-vm --delete
+        e: Déplace un disque vers un autre stockage
+      - c: qm disk import 9000 rocky9.qcow2 local-zfs
+        e: Importe une image disque
+      - c: qm set 9000 --ide2 local-zfs:cloudinit
+        e: Ajoute un lecteur cloud-init
+      - c: qm template 9000
+        e: Convertit la VM en template
+      - c: qm set 120 --ipconfig0 ip=10.0.20.120/24,gw=10.0.20.1
+        e: IP fixe via cloud-init
+      - c: qm guest cmd 104 network-get-interfaces
+        e: Réseau vu par l'agent invité
+      - c: qm unlock 104
+        e: Déverrouille une VM bloquée
+      - c: pct create 202 local:vztmpl/rocky-9.tar.xz --storage local-zfs
+        e: Crée un conteneur
+      - c: pct snapshot 201 avant-maj
+        e: Snapshot d'un conteneur
+      - c: pvesh get /nodes/pve01/qemu --output-format json
+        e: VM d'un nœud en JSON
+      - c: ifreload -a
+        e: Applique la configuration réseau

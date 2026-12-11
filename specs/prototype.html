@@ -395,6 +395,36 @@ salt-run jobs.list_jobs ## Jobs récents
 salt-run manage.down ## Minions injoignables
 salt-call --local state.apply -l debug ## Exécution locale en debug
 `],
+['rez','Rez','(rez) ❯',String.raw`
+# Environnements
+rez-env maya-2024 arnold ## Résout et ouvre un shell avec Maya et Arnold
+rez-env maya-2024 -- maya ## Lance Maya dans l'environnement résolu
+rez-env houdini-20 python-3.10 -c "hython --version" ## Exécute une commande dans l'env
+rez-env "maya-2024+<2025" arnold ## Plage de versions
+rez-env nuke-15 --output nuke_ctx.rxt ## Sauvegarde le contexte résolu
+rez-env --input nuke_ctx.rxt ## Recharge un contexte sauvegardé
+rez-env maya-2024 --no-local ## Ignore les paquets locaux
+rez-env maya-2024 --paths /mnt/rez/release ## Utilise un dépôt précis
+rez-context ## Contexte courant (dans un rez-env)
+rez-context --tools ## Outils exposés par le contexte
+rez-status ## État du shell rez courant
+# Paquets & dépôts
+rez-search maya ## Versions disponibles de maya
+rez-search --type family ## Liste les familles de paquets
+rez-view maya-2024 ## Affiche la définition du paquet
+rez-depends python ## Paquets qui dépendent de python
+rez-config packages_path ## Lit une valeur de configuration
+rez-config local_packages_path ## Dépôt local de l'utilisateur
+rez-bind python ## Crée un paquet pour le python système
+rez-pip -i pyyaml ## Installe un paquet pip en paquet rez
+# Build & release
+rez-build ## Construit le paquet du dossier courant
+rez-build -i ## Construit et installe en local
+rez-build -c -i ## Nettoie, construit et installe
+rez-test render_tools ## Lance les tests du paquet
+rez-release -m "fix: chemin des shelves" ## Publie avec un message
+rez-cp render_tools --dest-path /mnt/rez/release ## Copie un paquet vers un dépôt
+`],
 ['zsh','zsh','%',String.raw`
 # Globbing & productivité
 setopt autocd extendedglob ## Options pratiques
@@ -493,7 +523,7 @@ function keyHint(ch){const k=KM[ch];if(!k)return '';if(ch===' ')return 'Espace �
 const KEY='typeops.proto.v1';
 const guessLayout=()=>{const mac=/Mac/.test(navigator.platform||'');const l=(navigator.language||'fr').slice(0,2);return l==='fr'?(mac?'azerty-mac':'azerty-pc'):l==='de'?'qwertz-de':'qwerty-us'};
 const DEF=()=>({v:1,xp:0,tot:{lines:0,ok:0,err:0,ms:0,sessions:0},best:{wpm:0,combo:0},lessons:{},hist:[],days:[],miss:{},badges:{},flags:{},
- opt:{block:false,sound:false,kb:true,target:20,lines:3,len:60,minAcc:95,mixLen:20,acc:true,dig:true},pack:'rocky',side:'learn',cur:'learn',pending:null,layout:guessLayout(),learn:{},mixSel:['rocky','kitty','k8s','git','podman','bash','ansible','proxmox','salt','zsh','ps'],mix:null});
+ opt:{block:false,sound:false,kb:true,target:20,lines:3,len:60,minAcc:95,mixLen:20,acc:true,dig:true},pack:'rocky',side:'learn',cur:'learn',pending:null,layout:guessLayout(),learn:{},mixSel:['rocky','kitty','k8s','git','podman','bash','ansible','proxmox','salt','rez','zsh','ps'],mix:null});
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1){S=Object.assign(DEF(),j);S.opt=Object.assign(DEF().opt,j.opt)}}catch(e){}
 let canStore=true;
@@ -511,7 +541,7 @@ function stages(){if(STG)return STG;const L=LY(),st=[],seen=new Set();
  for(const c of '-./_:=|$~"\'@>{}[]*#<!?,;()&+%\\^`')add(c);
  if(S.opt.acc)for(const c of 'éèàçùüöäß')add(c);
  if(S.opt.dig)add('0123456789');return STG=st}
-const LS=()=>S.learn[S.layout]||(S.learn[S.layout]={n:8,recent:[],keys:{},lines:0});
+const LS=()=>S.learn[S.layout]||(S.learn[S.layout]={n:2,recent:[],keys:{},lines:0});
 const learnSet=()=>{const st=stages(),n=Math.min(LS().n,st.length);return new Set([' ',...st.slice(0,n).join('')])};
 function genLearn(){
  const U=learnSet(),st=stages(),L=LS(),focus=st[Math.min(L.n,st.length)-1];
@@ -520,13 +550,13 @@ function genLearn(){
  const withF=frags.filter(f=>[...focus].some(c=>f.includes(c)));
  const ua=[...U].filter(c=>c!==' ');
  const pseudo=()=>{const n=2+Math.floor(Math.random()*3),fp=Math.floor(Math.random()*n);let s='';for(let i=0;i<n;i++)s+=i===fp?rnd([...focus]):rnd(ua);return s};
- const words=learnWords(U),wf=words.filter(x=>[...focus].some(c=>x.includes(c))),caps=U.has('A');
+ const early=ua.length<6;const words=learnWords(U),wf=words.filter(x=>[...focus].some(c=>x.includes(c))),caps=U.has('A');
  const w=[];let len=0;while(len<(S.opt.len||60)-6){const r=Math.random();let x;
-  if(r<.35&&wf.length)x=rnd(wf);else if(r<.6&&words.length>=5)x=rnd(words);
+  if(early)x=pseudo();else if(r<.35&&wf.length)x=rnd(wf);else if(r<.6&&words.length>=5)x=rnd(words);
   else if(r<.8&&withF.length)x=rnd(withF);else if(r<.9&&frags.length>=8)x=rnd(frags);else x=pseudo();
   if(caps&&Math.random()<.2&&/[a-z]/.test(x[0]))x=x[0].toUpperCase()+x.slice(1);
   w.push(x);len+=x.length+1}
- return {c:w.join(' '),e:words.length>=5?'Mots et morceaux de commandes avec tes touches débloquées':'Morceaux de commandes avec tes touches débloquées',p:'learn ❯',focus}}
+ return {c:w.join(' '),e:early?'Pseudo-mots de 2 à 4 lettres avec tes premières touches':words.length>=5?'Mots et morceaux de commandes avec tes touches débloquées':'Morceaux de commandes avec tes touches débloquées',p:'learn ❯',focus}}
 const learnWords=U=>DICT.filter(x=>[...x].every(c=>U.has(c)));
 
 /* ---------- Gamification ---------- */
@@ -576,6 +606,7 @@ const BADGES=[
  ['ansible','Idempotent','Toutes les leçons Ansible',()=>packDone('ansible')],
  ['proxmox','Hyperviseur','Toutes les leçons Proxmox VE',()=>packDone('proxmox')],
  ['salt','Grain de sel','Toutes les leçons Salt',()=>packDone('salt')],
+ ['rez','Environnement résolu','Toutes les leçons Rez',()=>packDone('rez')],
  ['zsh','Globber','Toutes les leçons zsh',()=>packDone('zsh')],
  ['ps','Admin Windows','Toutes les leçons PowerShell',()=>packDone('ps')],
  ['fr','Belle plume','Toutes les leçons Français',()=>packDone('fr')],
@@ -850,7 +881,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.again){R.kind==='lesson'?startLesson(R.id,true):R.kind==='mix'?startMix(true):R.kind==='learn'?startLearn():startChrono(R.ids,R.title)}
  else if(d.v)show(d.v);
  else if(b.id==='focusBtn')startChrono('focus');
- else if(b.id==='learnReset'){S.learn[S.layout]={n:8,recent:[],keys:{},lines:0};save();startLearn()}
+ else if(b.id==='learnReset'){S.learn[S.layout]={n:2,recent:[],keys:{},lines:0};save();startLearn()}
  else if(b.id==='wipeBtn')$('#wipeAsk').classList.remove('hide');
  else if(b.id==='wipeNo')$('#wipeAsk').classList.add('hide');
  else if(b.id==='wipeYes'){const ly=S.layout;R=null;S=DEF();S.layout=ly;save();$('#wipeAsk').classList.add('hide');renderAll();renderHist()}

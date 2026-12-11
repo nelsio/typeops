@@ -50,7 +50,7 @@ tests/            Vitest      e2e/  Playwright
 
 ### Ajouter un pack
 
-Créer `packs/<id>.yaml` (format en section 8 du HANDOFF) : il apparaît sans toucher au code. Règles vérifiées au build : ids uniques, 8 à 20 lignes par leçon, commande ≤ 90 caractères, ni tabulation, ni guillemet/apostrophe typographique, ni espace insécable. Champs optionnels : `order` (tri), `defaultInMix: false`.
+Créer `packs/<id>.yaml` (format en section 8 du HANDOFF) : il apparaît sans toucher au code. Règles vérifiées au build : ids uniques, 8 à 20 lignes par leçon, commande ≤ 90 caractères, ni tabulation, ni guillemet/apostrophe typographique, ni espace insécable. Champs optionnels : `order` (tri), `defaultInMix: false`. Les packs livrés dans le dépôt comptent au moins 30 commandes (vérifié par les tests).
 
 ### Dictionnaire du mode Apprendre
 

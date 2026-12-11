@@ -26,8 +26,8 @@ test('au premier lancement : apprentissage, prêt à taper', async ({ page }) =>
   await expect(term(page).locator('.title')).toContainText('Apprentissage');
   await expect(zone(page)).toBeFocused();
   const line = await term(page).locator('.cur').innerText();
-  // seules les touches de départ (f j d k s l e i) et l'espace
-  expect(line.replace(/^learn ❯\s*/, '')).toMatch(/^[fjdksleiFJDKSLEI ]+$/);
+  // seules les touches de départ (f j) et l'espace, en pseudo-mots de 2 à 4 lettres
+  expect(line.replace(/^learn ❯\s*/, '')).toMatch(/^[fj]{2,4}( [fj]{2,4})*$/);
 });
 
 test("fermer l'onglet au milieu d'une leçon puis rouvrir : même leçon, même ligne, session dans l'historique", async ({ page }) => {

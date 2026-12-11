@@ -30,3 +30,53 @@ lessons:
         e: Gère les EXR avec Git LFS
       - c: git reset --soft HEAD~1
         e: Défait le dernier commit, garde les fichiers
+  - id: git-2
+    title: Branches & historique
+    items:
+      - c: git branch -vv
+        e: Branches locales et leur suivi
+      - c: git switch main
+        e: Revient sur main
+      - c: git merge --no-ff feature/render-farm
+        e: Fusion avec un commit de merge
+      - c: git rebase -i HEAD~3
+        e: Réécrit les 3 derniers commits
+      - c: git cherry-pick 3f2a9c1
+        e: Applique un commit précis
+      - c: git tag -a v1.4.0 -m "Release 1.4.0"
+        e: Crée un tag annoté
+      - c: git push origin --tags
+        e: Pousse les tags
+      - c: git fetch --prune
+        e: Met à jour et nettoie les branches distantes
+      - c: git branch -d feature/render-farm
+        e: Supprime une branche fusionnée
+      - c: git log -p -- deploy.sh
+        e: Historique d'un fichier avec les diffs
+      - c: git shortlog -sn
+        e: Nombre de commits par auteur
+  - id: git-3
+    title: Réparer & enquêter
+    items:
+      - c: git restore deploy.sh
+        e: Annule les modifications locales d'un fichier
+      - c: git restore --staged deploy.sh
+        e: Retire un fichier de l'index
+      - c: git commit --amend --no-edit
+        e: Complète le dernier commit
+      - c: git stash pop
+        e: Réapplique le dernier stash
+      - c: git revert HEAD
+        e: Annule le dernier commit par un nouveau
+      - c: git reflog
+        e: Historique des positions de HEAD
+      - c: git blame -L 10,30 deploy.sh
+        e: Auteur de chaque ligne
+      - c: git bisect start HEAD v1.3.0
+        e: Cherche le commit qui a tout cassé
+      - c: git grep -n "nas01"
+        e: Recherche dans les fichiers suivis
+      - c: git clean -fdn
+        e: Liste les fichiers non suivis à supprimer
+      - c: git remote -v
+        e: Dépôts distants

@@ -43,3 +43,38 @@ lessons:
         e: Exécution locale en debug
       - c: salt 'render-*' state.show_sls nfs
         e: Affiche le state compilé sans l'appliquer
+  - id: salt-3
+    title: Ciblage avancé & runners
+    items:
+      - c: salt-key -d old-node-03 -y
+        e: Supprime la clé d'un minion
+      - c: salt -L 'render-node-01,render-node-02' test.version
+        e: Cible une liste de minions
+      - c: salt -C 'G@os:Rocky and render-*' cmd.run 'df -h'
+        e: Ciblage composé
+      - c: salt -N render state.apply
+        e: Cible un nodegroup
+      - c: salt 'render-*' cp.get_file salt://tools/check.sh /tmp/check.sh
+        e: Copie un fichier depuis le master
+      - c: salt '*' file.file_exists /etc/exports
+        e: Vérifie la présence d'un fichier
+      - c: salt 'render-*' pkg.version nfs-utils
+        e: Version installée d'un paquet
+      - c: salt '*' sys.doc pkg.install
+        e: Documentation d'une fonction
+      - c: salt 'render-*' cmd.run 'systemctl restart deadline' --async
+        e: Lance sans attendre le résultat
+      - c: salt-run jobs.lookup_jid 20261211103045123456
+        e: Résultat d'un job
+      - c: salt-run manage.up
+        e: Minions joignables
+      - c: salt '*' saltutil.sync_all
+        e: Synchronise modules et grains
+      - c: salt 'nas*' grains.setval role storage
+        e: Définit un grain
+      - c: salt-call state.apply test=True
+        e: Simule le highstate sur le minion
+      - c: salt --batch-size 10% '*' state.apply
+        e: Applique par lots de 10 %
+      - c: salt '*' test.ping --out=json
+        e: Sortie au format JSON

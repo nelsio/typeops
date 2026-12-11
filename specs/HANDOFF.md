@@ -118,7 +118,7 @@ Inspiré de keybr / typing.com : on débloque les touches petit à petit, en par
 Les étapes optionnelles sont en fin de liste : les activer ou désactiver ne fait qu'ajouter ou retirer la fin, sans décaler la progression (`n` est ramené au nombre d'étapes si besoin). Sans accents, les mots accentués du dictionnaire ne sortent jamais.
 Un symbole absent de la disposition (ou seulement accessible par touche morte non gérée) est sauté.
 
-**Départ** : 8 premières étapes débloquées (f j d k s l e i) : on peut déjà taper « les », « fils », « side », « disks »…
+**Départ** : 2 lettres seulement (les index sur les repères : f j). Tant que moins de 6 lettres sont débloquées (f j d k s), les lignes ne contiennent **que des pseudo-mots de 2 à 4 lettres** (« jf fjj jjf… »), chacun contenant la touche la plus récente : on ancre la position des index avant tout. Chaque lettre suivante se débloque une à une avec la règle de déblocage ci-dessous. À partir de 6 lettres, les mots réels et les morceaux de commandes entrent dans le tirage ; avec e i (étapes 7-8) on tape déjà « les », « fils », « side », « disks »…
 
 **Génération des lignes (vrais mots + « commandes incomplètes »)** : deux sources.
 - **Dictionnaire** `packs/_dictionary.yaml` : mots français courants (sans accents au début, avec accents une fois débloqués) + mots tech anglais (file, disk, mount, salt, pillar, deploy…). Un mot est tapable si toutes ses lettres sont débloquées. Le panneau affiche « N mots déjà tapables ».
@@ -168,7 +168,7 @@ Titres par tranche de 3 niveaux : Stagiaire, Junior Ops, Admin sys, Admin confir
 
 **Série** : nombre de jours consécutifs (date locale, pas UTC) avec au moins une ligne validée, en partant d'aujourd'hui ou d'hier.
 
-**Badges** (52, évalués après chaque ligne validée et à chaque fin de session, affichés par catégorie avec compteur `x/y`)
+**Badges** (53, évalués après chaque ligne validée et à chaque fin de session, affichés par catégorie avec compteur `x/y`)
 
 **Premiers pas**
 
@@ -226,6 +226,7 @@ Titres par tranche de 3 niveaux : Stagiaire, Junior Ops, Admin sys, Admin confir
 | ansible | Idempotent | Toutes les leçons Ansible |
 | proxmox | Hyperviseur | Toutes les leçons Proxmox VE |
 | salt | Grain de sel | Toutes les leçons Salt |
+| rez | Environnement résolu | Toutes les leçons Rez |
 | zsh | Globber | Toutes les leçons zsh |
 | ps | Admin Windows | Toutes les leçons PowerShell |
 | fr | Belle plume | Toutes les leçons Français |
@@ -352,11 +353,12 @@ lessons:
         e: Active au boot et démarre chronyd
 ```
 
-Règles de validation au build : ids uniques, 8 à 20 items par leçon, pas de tabulation ni de guillemet typographique dans `c`, longueur de `c` ≤ 90 caractères, `e` en français.
+Règles de validation au build : ids uniques, 8 à 20 items par leçon, au moins 30 commandes par pack livré dans le dépôt (vérifié par les tests, pas par le schéma, pour qu'un pack en cours d'écriture reste chargeable), pas de tabulation ni de guillemet typographique dans `c`, longueur de `c` ≤ 90 caractères, `e` en français.
 
 Le prototype contient déjà ~120 lignes réparties ainsi (à convertir en YAML) :
 - **Proxmox VE** : VM & conteneurs (qm, pct, snapshots, clone de template, migration à chaud) ; Cluster, stockage & sauvegardes (pvecm, pvesm, pvesh, vzdump vers PBS, ha-manager, zpool).
 - **Salt** : Ciblage & modules (salt '*', salt-key, grains, cmd.run, pkg, service) ; States & pillars (state.apply, test=True, pillar.get, salt-run, salt-call --local).
+- **Rez** (gestion d'environnements/paquets du studio) : Environnements (rez-env avec `--`, `-c`, plages de versions, `--output`/`--input` de contexte .rxt, `--no-local`, `--paths`, rez-context, rez-status) ; Paquets & dépôts (rez-search, rez-view, rez-depends, rez-config, rez-bind, rez-pip) ; Build & release (rez-build -i / -c, rez-test, rez-release -m, rez-cp). Exemples avec maya, houdini, nuke, arnold : à adapter aux paquets réels du studio. Options à revalider sur la version de Rez déployée.
 - **zsh** : Globbing & productivité (qualificateurs de glob `(.mh-24)`, `(/om[1,5])`, `(N)`, boucle courte, modificateurs `${f:r}`, flags `${(U)…}`, zmv, alias -g, zstyle, séquences de prompt).
 - **Rocky Linux** : Paquets & services (dnf, rpm, systemctl, journalctl) ; Firewall & SELinux (firewall-cmd, semanage, restorecon, setsebool, ausearch) ; Stockage & réseau (lsblk, mount nfs4, lvextend, nmcli, ss, rsync).
 - **kitty** : Kittens & remote control (`kitten ssh/icat/diff/themes`, `kitty @ …`, sessions) ; kitty.conf (fonts, layouts, `map …`, include).
@@ -371,7 +373,7 @@ Contenu à ajouter en priorité : Deadline/OpenCue (CLI de render farm), `nvidia
 
 - [ ] Taper `ê` ou `^` sur AZERTY (touches mortes) fonctionne et compte juste.
 - [ ] Fermer l'onglet au milieu d'une leçon puis rouvrir : même leçon, même ligne, session précédente visible dans l'historique.
-- [ ] Apprentissage : départ avec 8 touches (f j d k s l e i) ; N lignes d'affilée à ≥ seuil de précision et ≥ objectif MPM (les 3 réglables) débloquent la suivante ; les lignes ne contiennent que des touches débloquées.
+- [ ] Apprentissage : départ avec 2 touches (f j) et pseudo-mots de 2 à 4 lettres tant que < 6 lettres ; N lignes d'affilée à ≥ seuil de précision et ≥ objectif MPM (les 3 réglables) débloquent la suivante ; les lignes ne contiennent que des touches débloquées.
 - [ ] Changer de disposition met à jour le clavier virtuel, l'ordre d'apprentissage et garde la progression de chaque disposition.
 - [ ] Le clavier virtuel indique la bonne touche + le bon modificateur pour `{`, `|`, `~`, `$`, `@` sur AZERTY PC et Mac.
 - [ ] Mix : fermer puis rouvrir reprend le même mix à la même ligne.
