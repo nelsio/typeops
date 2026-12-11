@@ -1,6 +1,10 @@
 <script lang="ts">
-  import { levelProgress, streak, LAYOUTS, LAYOUT_IDS, type LayoutId, type Theme } from '../engine';
+  import type { Snippet } from 'svelte';
+  import { levelProgress, streak, LAYOUTS, LAYOUT_IDS, type LayoutId } from '../engine';
   import { useUi } from './store';
+
+  /** Onglets des vues, placés entre le logo et le joueur (une seule ligne sur grand écran). */
+  let { children }: { children?: Snippet } = $props();
 
   const ui = useUi();
   const { game, saveStatus } = ui;
@@ -20,6 +24,7 @@
 
 <header>
   <div class="brand">Type<b>Ops</b></div>
+  {@render children?.()}
   <div class="player">
     <div class="lvl">
       <div class="n" aria-label="Niveau {lp.level}">{lp.level}</div>
@@ -38,20 +43,22 @@
         {#each LAYOUT_IDS as id (id)}<option value={id}>{LAYOUTS[id].name}</option>{/each}
       </select>
     </label>
-    <label class="pill sel">
-      Thème
-      <select aria-label="Thème" value={$game.state.options.theme} onchange={(e) => ui.engine.setOption('theme', e.currentTarget.value as Theme)}>
-        <option value="auto">Auto</option>
-        <option value="light">Clair</option>
-        <option value="dark">Sombre</option>
-      </select>
-    </label>
     <span class="pill" class:err={$saveStatus === 'error'} role="status">{saveText}</span>
   </div>
 </header>
 
 <style>
-  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding-bottom: 14px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding-bottom: 14px; }
+  .player { margin-inline-start: auto; }
+  @media (max-width: 899.98px) {
+    header > :global(.tabs) { order: 3; flex-basis: 100%; }
+  }
+  @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+    header { gap: 10px 16px; padding-bottom: 12px; }
+    header > :global(.tabs) { margin-inline-start: clamp(0px, calc(25vw - 320px), 360px); }
+    .player { gap: 8px 10px; }
+    .xpbar { width: clamp(90px, 8vw, 200px); }
+  }
   .brand { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
   .brand b { color: var(--acc); }
   .player { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 14px; }

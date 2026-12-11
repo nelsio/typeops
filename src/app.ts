@@ -12,7 +12,6 @@ import { Game, defaultsFor, guessLayout, migrate, MigrationError } from './engin
 import { LocalAdapter, SaveScheduler } from './storage';
 import { createUi, UI_KEY } from './ui/store';
 import App from './ui/App.svelte';
-import { installAutoscale } from './ui/autoscale';
 
 async function start() {
   const adapter = new LocalAdapter();
@@ -51,7 +50,6 @@ async function start() {
   });
   window.addEventListener('pagehide', flush);
 
-  installAutoscale();
   mount(App, { target: document.getElementById('app')!, context: new Map([[UI_KEY, ui]]) });
   game.boot();
   ui.focusTerminal();

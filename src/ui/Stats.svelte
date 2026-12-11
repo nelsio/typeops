@@ -29,7 +29,9 @@
 </div>
 
 <style>
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  /* Rail de droite ou mobile : tuiles 2×2. */
+  @container (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .combo .v { color: var(--hot); }
   :global(.pop) { animation: pop 0.35s; }

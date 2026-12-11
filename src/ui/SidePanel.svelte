@@ -31,6 +31,6 @@
 
 <style>
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
-  .seg button { padding: 4px 6px; font-size: 13.5px; }
+  .seg button { padding: 4px 2px; font-size: 13px; }
   .seg button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 </style>
