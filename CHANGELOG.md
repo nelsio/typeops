@@ -14,6 +14,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ### Modifié
 
+- Grand écran : l'interface s'agrandit automatiquement avec la fenêtre (au-delà de 1320 × 840 px, jusqu'à ×3) au lieu de rester une colonne de 1280 px ; terminal, clavier et stats restent visibles sans défiler. Rien ne change en dessous, ni sur mobile.
 - Apprentissage : départ avec 2 lettres seulement (f j) ; tant que moins de 6 lettres sont débloquées, les lignes ne contiennent que des pseudo-mots de 2 à 4 lettres. La progression déjà enregistrée est conservée.
 
 ### Technique

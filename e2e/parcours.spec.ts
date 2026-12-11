@@ -93,3 +93,22 @@ test('lisible à 360 px sans défilement horizontal', async ({ page }) => {
     expect(overflow, tab).toBeLessThanOrEqual(0);
   }
 });
+
+test("grand écran : l'interface s'agrandit, sans défilement horizontal, et la saisie suit", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('1.71');
+  const box = await page.locator('.wrap').boundingBox();
+  expect(box!.width).toBeGreaterThan(2000);
+  const kb = await page.locator('.stats').boundingBox();
+  expect(kb!.y + kb!.height).toBeLessThanOrEqual(1440);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  // la frappe marche toujours après agrandissement
+  await zone(page).focus();
+  const first = (await term(page).locator('.cur').innerText()).replace(/^learn ❯\s*/, '')[0];
+  await zone(page).pressSequentially(first);
+  await expect(term(page).locator('.c-ok').first()).toHaveText(first);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('');
+});
