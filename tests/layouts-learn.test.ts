@@ -115,9 +115,10 @@ describe('dispositions', () => {
 });
 
 describe('étapes d’apprentissage', () => {
-  it.each(LAYOUT_IDS)('%s : départ avec f j d k s l e i', (id) => {
+  it.each(LAYOUT_IDS)('%s : départ avec f j, puis d k s l e i', (id) => {
     const st = stagesOf(LAYOUTS[id]);
-    expect(st.slice(0, START_STAGES)).toEqual(['f', 'j', 'd', 'k', 's', 'l', 'e', 'i']);
+    expect(st.slice(0, START_STAGES)).toEqual(['f', 'j']);
+    expect(st.slice(0, 8)).toEqual(['f', 'j', 'd', 'k', 's', 'l', 'e', 'i']);
   });
 
   it('toutes les lettres, puis les majuscules d’un coup, puis les symboles', () => {
@@ -174,6 +175,27 @@ describe('étapes d’apprentissage', () => {
     }
   });
 
+  it('moins de 6 lettres : uniquement des pseudo-mots de 2 à 4 lettres avec la touche récente', () => {
+    const st = stagesOf(LAYOUTS['azerty-pc']);
+    const rng = seeded(11);
+    const dict = ['fd', 'jf', 'kid', 'les', 'fils', 'disks'];
+    const tokens = ['fdisk', 'kdj'];
+    for (const n of [2, 3, 4, 5]) {
+      const focus = st[n - 1];
+      for (let k = 0; k < 20; k++) {
+        const line = generateLine({ stages: st, n, dictionary: dict, tokens, length: 60, rng });
+        expect(line.e).toMatch(/Pseudo-mots/);
+        for (const w of line.c.split(' ')) {
+          expect(w.length).toBeGreaterThanOrEqual(2);
+          expect(w.length).toBeLessThanOrEqual(4);
+          expect(w).toContain(focus);
+        }
+      }
+    }
+    const later = generateLine({ stages: st, n: 6, dictionary: dict, tokens, length: 60, rng: seeded(1) });
+    expect(later.e).not.toMatch(/Pseudo-mots/);
+  });
+
   it('respecte la longueur réglée', () => {
     const st = stagesOf(LAYOUTS['azerty-pc']);
     const rng = seeded(7);
@@ -202,8 +224,12 @@ describe('déblocage', () => {
   const rules = { lines: 3, minAcc: 95, targetWpm: 20 };
   const st = ['f', 'j', 'd', 'k', 's', 'l', 'e', 'i', 'q', 'm'];
 
+  it('départ à 2 étapes', () => {
+    expect(newLearnProgress().n).toBe(2);
+  });
+
   it('N lignes d’affilée au-dessus des seuils débloquent l’étape suivante', () => {
-    const p = newLearnProgress();
+    const p = { ...newLearnProgress(), n: 8 };
     expect(recordLearnLine(p, { w: 25, a: 98 }, rules, st)).toBeNull();
     expect(recordLearnLine(p, { w: 22, a: 96 }, rules, st)).toBeNull();
     expect(recordLearnLine(p, { w: 20, a: 95 }, rules, st)).toBe('q');
@@ -213,7 +239,7 @@ describe('déblocage', () => {
   });
 
   it('une ligne ratée oblige à recommencer la série', () => {
-    const p = newLearnProgress();
+    const p = { ...newLearnProgress(), n: 8 };
     recordLearnLine(p, { w: 25, a: 98 }, rules, st);
     recordLearnLine(p, { w: 25, a: 90 }, rules, st);
     recordLearnLine(p, { w: 25, a: 98 }, rules, st);
@@ -223,13 +249,13 @@ describe('déblocage', () => {
   });
 
   it('trop lent : pas de déblocage', () => {
-    const p = newLearnProgress();
+    const p = { ...newLearnProgress(), n: 8 };
     for (let i = 0; i < 5; i++) recordLearnLine(p, { w: 19, a: 100 }, rules, st);
     expect(p.n).toBe(8);
   });
 
   it('réglage à 1 ligne', () => {
-    const p = newLearnProgress();
+    const p = { ...newLearnProgress(), n: 8 };
     expect(recordLearnLine(p, { w: 30, a: 100 }, { ...rules, lines: 1 }, st)).toBe('q');
   });
 

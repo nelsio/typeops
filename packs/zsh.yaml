@@ -34,3 +34,51 @@ lessons:
         e: Pile des dossiers
       - c: print -P '%F{green}%n@%m%f'
         e: Teste une séquence de prompt
+  - id: zsh-2
+    title: Expansion & historique
+    items:
+      - c: fc -l -20
+        e: Les 20 dernières commandes
+      - c: sudo !!
+        e: Relance la dernière commande avec sudo
+      - c: echo !$
+        e: Dernier argument de la commande précédente
+      - c: ^nas01^nas02
+        e: Relance en remplaçant un mot
+      - c: echo {01..10}
+        e: Séquence numérotée
+      - c: echo ${f:t}
+        e: Nom du fichier sans le chemin
+      - c: echo ${f:h}
+        e: Dossier parent
+      - c: print -l ${(s.:.)PATH}
+        e: Découpe le PATH, une entrée par ligne
+      - c: ls -lh *(.Lm+100)
+        e: Fichiers de plus de 100 Mo
+      - c: ls -d *(/^F)
+        e: Dossiers vides
+      - c: echo ${#path}
+        e: Nombre d'entrées dans le PATH
+  - id: zsh-3
+    title: Configuration & fonctions
+    items:
+      - c: bindkey -e
+        e: Raccourcis façon Emacs
+      - c: bindkey '^R' history-incremental-search-backward
+        e: Recherche dans l'historique
+      - c: setopt share_history hist_ignore_all_dups
+        e: Historique partagé sans doublons
+      - c: HISTSIZE=50000 SAVEHIST=50000
+        e: Taille de l'historique
+      - c: typeset -U path
+        e: Supprime les doublons du PATH
+      - c: path+=(~/bin)
+        e: Ajoute un dossier au PATH
+      - c: mkcd() { mkdir -p $1 && cd $1 }
+        e: 'Fonction : crée un dossier et y entre'
+      - c: whence -va python3
+        e: Toutes les définitions d'une commande
+      - c: source ~/.zshrc
+        e: Recharge la configuration
+      - c: zmodload zsh/zprof
+        e: Profile le démarrage du shell

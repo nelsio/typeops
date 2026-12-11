@@ -28,3 +28,53 @@ lessons:
         e: Test de montage
       - c: watch -n 2 nvidia-smi
         e: Surveille les GPU
+  - id: bash-2
+    title: Fichiers & texte
+    items:
+      - c: ls -lhtr /var/log | tail
+        e: Derniers fichiers de log modifiés
+      - c: find / -xdev -type f -size +1G 2>/dev/null
+        e: Fichiers de plus de 1 Go sur la partition
+      - c: tail -f /var/log/messages | grep --line-buffered nfs
+        e: Suit un log en filtrant
+      - c: sort access.log | uniq -c | sort -rn | head
+        e: Lignes les plus fréquentes
+      - c: cut -d, -f1,3 renders.csv
+        e: Extrait des colonnes d'un CSV
+      - c: wc -l shots/*.txt
+        e: Compte les lignes de chaque fichier
+      - c: diff -u fstab.old /etc/fstab
+        e: Différences au format unifié
+      - c: find . -name "*.exr" -print0 | xargs -0 -P 8 -n 50 exrcheck
+        e: Vérifie les EXR en parallèle
+      - c: ln -s /mnt/projects/film01 ~/film01
+        e: Crée un lien symbolique
+      - c: rsync -avh --progress shots/ nas01:/projects/film01/shots/
+        e: Copie incrémentale vers le NAS
+      - c: stat -c '%U %a %n' /projects/*
+        e: Propriétaire et droits de chaque dossier
+  - id: bash-3
+    title: Processus & réseau
+    items:
+      - c: ps aux --sort=-%mem | head
+        e: Processus les plus gourmands en mémoire
+      - c: pgrep -af maya
+        e: Processus Maya avec leur ligne de commande
+      - c: kill -TERM $(pgrep -f render_worker)
+        e: Arrête proprement les workers
+      - c: nohup ./render.sh > render.log 2>&1 &
+        e: Lance un script en arrière-plan
+      - c: jobs -l
+        e: Tâches du shell en cours
+      - c: ss -tulpn
+        e: Ports en écoute et processus associés
+      - c: curl -sI https://intranet.local
+        e: En-têtes HTTP d'un site
+      - c: dig +short nas01.studio.local
+        e: Résolution DNS
+      - c: scp render.log admin@node01:/tmp/
+        e: Copie un fichier par SSH
+      - c: ssh -J bastion node01
+        e: Connexion via un bastion
+      - c: lsof +D /mnt/projects
+        e: Fichiers ouverts sur le partage

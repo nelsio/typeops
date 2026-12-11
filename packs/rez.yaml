@@ -1,0 +1,78 @@
+# Pack Rez : converti depuis le prototype.
+# Règles : 8 à 20 items par leçon, c ≤ 90 caractères, ni tabulation ni guillemet typographique.
+# Exemples avec maya, houdini, nuke, arnold : à adapter aux paquets réels du studio.
+# Options à revalider sur la version de Rez déployée.
+id: rez
+name: Rez
+prompt: "(rez) ❯"
+order: 95
+lessons:
+  - id: rez-1
+    title: Environnements
+    items:
+      - c: rez-env maya-2024 arnold
+        e: Résout et ouvre un shell avec Maya et Arnold
+      - c: rez-env maya-2024 -- maya
+        e: Lance Maya dans l'environnement résolu
+      - c: rez-env houdini-20 python-3.10 -c "hython --version"
+        e: Exécute une commande dans l'env
+      - c: rez-env "maya-2024+<2025" arnold
+        e: Plage de versions
+      - c: rez-env nuke-15 --output nuke_ctx.rxt
+        e: Sauvegarde le contexte résolu
+      - c: rez-env --input nuke_ctx.rxt
+        e: Recharge un contexte sauvegardé
+      - c: rez-env maya-2024 --no-local
+        e: Ignore les paquets locaux
+      - c: rez-env maya-2024 --paths /mnt/rez/release
+        e: Utilise un dépôt précis
+      - c: rez-context
+        e: Contexte courant (dans un rez-env)
+      - c: rez-context --tools
+        e: Outils exposés par le contexte
+      - c: rez-status
+        e: État du shell rez courant
+  - id: rez-2
+    title: Paquets & dépôts
+    items:
+      - c: rez-search maya
+        e: Versions disponibles de maya
+      - c: rez-search --type family
+        e: Liste les familles de paquets
+      - c: rez-view maya-2024
+        e: Affiche la définition du paquet
+      - c: rez-depends python
+        e: Paquets qui dépendent de python
+      - c: rez-config packages_path
+        e: Lit une valeur de configuration
+      - c: rez-config local_packages_path
+        e: Dépôt local de l'utilisateur
+      - c: rez-bind python
+        e: Crée un paquet pour le python système
+      - c: rez-pip -i pyyaml
+        e: Installe un paquet pip en paquet rez
+      - c: rez-config release_packages_path
+        e: Dépôt de publication
+      - c: rez-depends --depth 1 python
+        e: Dépendances directes uniquement
+      - c: rez-search maya --latest
+        e: Dernière version de maya
+  - id: rez-3
+    title: Build & release
+    items:
+      - c: rez-build
+        e: Construit le paquet du dossier courant
+      - c: rez-build -i
+        e: Construit et installe en local
+      - c: rez-build -c -i
+        e: Nettoie, construit et installe
+      - c: rez-build -i --prefix /mnt/rez/dev
+        e: Installe dans un dépôt choisi
+      - c: rez-test render_tools
+        e: Lance les tests du paquet
+      - c: rez-test -l render_tools
+        e: Liste les tests du paquet
+      - c: 'rez-release -m "fix: chemin des shelves"'
+        e: Publie avec un message
+      - c: rez-cp render_tools --dest-path /mnt/rez/release
+        e: Copie un paquet vers un dépôt

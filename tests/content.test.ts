@@ -32,12 +32,19 @@ describe('packs du dépôt', () => {
   const content = validateContent(readContentDir(PACKS_DIR));
 
   it('sont tous valides', () => {
-    expect(content.packs.length).toBeGreaterThanOrEqual(12);
+    expect(content.packs.length).toBeGreaterThanOrEqual(13);
+  });
+
+  it('au moins 30 commandes par pack', () => {
+    const short = content.packs
+      .map((p) => ({ id: p.id, n: p.lessons.reduce((s, l) => s + l.items.length, 0) }))
+      .filter((p) => p.n < 30);
+    expect(short).toEqual([]);
   });
 
   it('dans l’ordre du prototype', () => {
     expect(content.packs.map((p) => p.id)).toEqual([
-      'rocky', 'kitty', 'k8s', 'git', 'podman', 'bash', 'ansible', 'proxmox', 'salt', 'zsh', 'ps', 'fr',
+      'rocky', 'kitty', 'k8s', 'git', 'podman', 'bash', 'ansible', 'proxmox', 'salt', 'rez', 'zsh', 'ps', 'fr',
     ]);
   });
 

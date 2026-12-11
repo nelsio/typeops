@@ -26,3 +26,55 @@ lessons:
         e: Met à jour les logiciels
       - c: robocopy D:\cache \\nas01\cache /MIR /MT:16
         e: Miroir multi-thread
+  - id: ps-2
+    title: Fichiers & partages
+    items:
+      - c: Get-ChildItem $env:TEMP -Recurse -File | Measure-Object -Sum Length
+        e: Taille du dossier temporaire
+      - c: Copy-Item .\scripts -Destination \\nas01\tools -Recurse
+        e: Copie un dossier sur le NAS
+      - c: New-Item -ItemType Directory -Path D:\cache\film01
+        e: Crée un dossier
+      - c: Get-PSDrive -PSProvider FileSystem
+        e: Lecteurs et espace libre
+      - c: New-PSDrive -Name P -PSProvider FileSystem -Root \\nas01\projects -Persist
+        e: 'Monte un partage sur P:'
+      - c: Get-SmbMapping
+        e: Partages réseau connectés
+      - c: Get-Acl \\nas01\projects\film01 | Format-List
+        e: Droits NTFS d'un dossier
+      - c: Select-String -Path .\*.log -Pattern "ERROR"
+        e: Recherche dans les logs
+      - c: Compress-Archive -Path .\logs -DestinationPath logs.zip
+        e: Compresse un dossier
+      - c: Get-FileHash .\setup.exe -Algorithm SHA256
+        e: Empreinte d'un fichier
+      - c: Get-ChildItem D:\cache -Recurse | Where-Object LastWriteTime -lt (Get-Date).AddDays(-7)
+        e: Fichiers de plus de 7 jours
+  - id: ps-3
+    title: Comptes, réseau & services
+    items:
+      - c: Get-LocalUser
+        e: Comptes locaux
+      - c: Get-ADUser jdupont -Properties MemberOf
+        e: Groupes AD d'un utilisateur
+      - c: Add-LocalGroupMember -Group Administrators -Member STUDIO\it-admins
+        e: Ajoute un groupe aux admins locaux
+      - c: Get-NetIPConfiguration
+        e: Configuration réseau
+      - c: Resolve-DnsName nas01.studio.local
+        e: Résolution DNS
+      - c: Get-NetTCPConnection -State Listen
+        e: Ports en écoute
+      - c: Get-Service | Where-Object Status -eq Stopped
+        e: Services arrêtés
+      - c: Set-Service -Name wuauserv -StartupType Manual
+        e: Change le démarrage d'un service
+      - c: Get-WinEvent -LogName System -MaxEvents 20
+        e: Derniers événements système
+      - c: Get-HotFix | Sort-Object InstalledOn -Descending
+        e: Mises à jour installées
+      - c: Enter-PSSession -ComputerName WS-ANIM-12
+        e: Session distante interactive
+      - c: Restart-Computer -ComputerName WS-ANIM-12 -Force
+        e: Redémarre un poste à distance

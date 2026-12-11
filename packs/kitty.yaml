@@ -49,3 +49,32 @@ lessons:
         e: Style de barre d'onglets
       - c: include themes/current-theme.conf
         e: Inclut un fichier de thème
+  - id: kitty-3
+    title: Fenêtres, onglets & raccourcis
+    items:
+      - c: map ctrl+shift+l next_layout
+        e: Passe à la disposition suivante
+      - c: map ctrl+alt+left neighboring_window left
+        e: Fenêtre voisine à gauche
+      - c: map ctrl+shift+r start_resizing_window
+        e: Redimensionne la fenêtre
+      - c: map ctrl+shift+f5 load_config_file
+        e: Recharge kitty.conf
+      - c: kitty @ focus-window --match title:logs
+        e: Donne le focus à une fenêtre
+      - c: kitty @ send-text --match title:logs "tail -f /var/log/messages\n"
+        e: Envoie du texte à une fenêtre
+      - c: kitty @ set-colors background=#1e1e2e
+        e: Change le fond à chaud
+      - c: kitty @ close-tab --match title:logs
+        e: Ferme un onglet
+      - c: kitten hints --type url
+        e: Ouvre une URL affichée à l'écran
+      - c: kitten unicode_input
+        e: Saisie de caractères Unicode
+      - c: kitten transfer render.log /tmp/render.log
+        e: Transfère un fichier via le terminal
+      - c: background_opacity 0.95
+        e: Fond légèrement transparent
+      - c: cursor_shape beam
+        e: Curseur en barre

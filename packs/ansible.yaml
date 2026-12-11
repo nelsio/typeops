@@ -24,3 +24,55 @@ lessons:
         e: Arbre de l'inventaire
       - c: ansible-doc ansible.builtin.dnf
         e: Doc d'un module
+  - id: ansible-2
+    title: Inventaire & modules
+    items:
+      - c: ansible-inventory -i inventory.ini --list
+        e: Inventaire complet en JSON
+      - c: ansible-inventory --host render-node-01
+        e: Variables d'un hôte
+      - c: ansible render --list-hosts
+        e: Hôtes ciblés par un groupe
+      - c: ansible all -m setup -a "filter=ansible_distribution*"
+        e: Récupère des facts filtrés
+      - c: ansible render -m dnf -a "name=htop state=present" -b
+        e: Installe un paquet
+      - c: ansible render -m service -a "name=sshd state=restarted" -b
+        e: Redémarre un service
+      - c: ansible render -m copy -a "src=motd dest=/etc/motd" -b
+        e: Copie un fichier
+      - c: ansible all -m command -a "df -h /mnt/projects"
+        e: Commande sans passer par un shell
+      - c: ansible-playbook site.yml -e "nfs_server=nas01"
+        e: Variable passée en ligne de commande
+      - c: ansible-playbook site.yml --limit 'render:!render-node-07'
+        e: Exclut un hôte du groupe
+      - c: ansible render -m reboot -b -f 5
+        e: Redémarre les nœuds 5 par 5
+  - id: ansible-3
+    title: Rôles, vault & débogage
+    items:
+      - c: ansible-galaxy role init roles/nfs_client
+        e: Crée le squelette d'un rôle
+      - c: ansible-galaxy install -r requirements.yml
+        e: Installe les rôles et collections requis
+      - c: ansible-vault edit group_vars/all/vault.yml
+        e: Édite un fichier chiffré
+      - c: ansible-vault view group_vars/all/vault.yml
+        e: Lit un fichier chiffré
+      - c: ansible-playbook deploy.yml --ask-vault-pass
+        e: Demande le mot de passe du vault
+      - c: ansible-playbook site.yml --syntax-check
+        e: Vérifie la syntaxe du playbook
+      - c: ansible-playbook site.yml --list-tasks
+        e: Liste les tâches sans les lancer
+      - c: ansible-playbook site.yml --start-at-task "Monter le NAS"
+        e: Reprend à une tâche précise
+      - c: ansible-playbook site.yml --step
+        e: Demande confirmation à chaque tâche
+      - c: ansible-playbook site.yml -vvv
+        e: Sortie très détaillée
+      - c: ansible-lint playbooks/
+        e: Vérifie les bonnes pratiques
+      - c: ansible-config dump --only-changed
+        e: Réglages modifiés par rapport aux défauts

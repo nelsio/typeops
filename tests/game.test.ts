@@ -211,10 +211,10 @@ describe('chrono et défi ciblé', () => {
 });
 
 describe('apprentissage', () => {
-  it('départ avec 8 étapes, lignes faites des seules touches débloquées', () => {
+  it('départ avec 2 étapes (f j), lignes faites des seules touches débloquées', () => {
     const { game } = makeGame();
     game.startLearn();
-    expect(game.learnStage).toBe(8);
+    expect(game.learnStage).toBe(2);
     const set = game.unlocked();
     for (const ch of game.current!.c) expect(set.has(ch)).toBe(true);
   });
@@ -223,8 +223,8 @@ describe('apprentissage', () => {
     const { game, clock, toasts } = makeGame();
     game.startLearn();
     for (let i = 0; i < 3; i++) typeLine(game, clock.advance, 100); // 120 MPM
-    expect(game.learnProgress.n).toBe(9);
-    expect(toasts.some((t) => t.startsWith('Nouvelle touche : q · touche Q · auriculaire gauche'))).toBe(true);
+    expect(game.learnProgress.n).toBe(3);
+    expect(toasts.some((t) => t.startsWith('Nouvelle touche : d · touche D'))).toBe(true);
     expect(game.learnProgress.keys.f?.ok ?? 0).toBeGreaterThanOrEqual(0);
   });
 
@@ -232,7 +232,7 @@ describe('apprentissage', () => {
     const { game, clock } = makeGame();
     game.startLearn();
     for (let i = 0; i < 3; i++) typeLine(game, clock.advance, 1000); // 12 MPM
-    expect(game.learnProgress.n).toBe(8);
+    expect(game.learnProgress.n).toBe(2);
     expect(game.learnProgress.recent).toHaveLength(3);
   });
 
@@ -240,14 +240,14 @@ describe('apprentissage', () => {
     const { game, clock } = makeGame();
     game.startLearn();
     for (let i = 0; i < 3; i++) typeLine(game, clock.advance, 100);
-    expect(game.state.learn['azerty-pc'].n).toBe(9);
+    expect(game.state.learn['azerty-pc'].n).toBe(3);
     game.setLayout('qwerty-us');
     expect(game.layout.name).toBe('QWERTY US');
-    expect(game.learnProgress.n).toBe(8);
+    expect(game.learnProgress.n).toBe(2);
     expect(game.stages[8]).toBe('a'); // q sur AZERTY, a sur QWERTY
     expect(game.run!.kind).toBe('learn');
     game.setLayout('azerty-pc');
-    expect(game.learnProgress.n).toBe(9);
+    expect(game.learnProgress.n).toBe(3);
   });
 
   it('désactiver les chiffres retire la fin de la liste sans décaler', () => {

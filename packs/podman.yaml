@@ -30,3 +30,55 @@ lessons:
         e: État via template Go
       - c: docker stats --no-stream
         e: Conso CPU/RAM instantanée
+  - id: podman-2
+    title: Images & registres
+    items:
+      - c: podman images
+        e: Images locales
+      - c: podman pull quay.io/rockylinux/rockylinux:9
+        e: Télécharge une image
+      - c: podman login registry.local
+        e: Connexion au registre du studio
+      - c: podman tag tools:1.0 registry.local/tools:latest
+        e: Ajoute un tag à une image
+      - c: podman rmi registry.local/tools:0.9
+        e: Supprime une image
+      - c: podman image prune
+        e: Supprime les images orphelines
+      - c: podman history registry.local/tools:1.0
+        e: Couches d'une image
+      - c: podman save -o tools.tar registry.local/tools:1.0
+        e: Exporte une image dans une archive
+      - c: podman load -i tools.tar
+        e: Importe une image depuis une archive
+      - c: skopeo inspect docker://registry.local/tools:1.0
+        e: Inspecte une image distante
+      - c: podman build --no-cache -f Containerfile -t tools:dev .
+        e: Reconstruit sans cache
+  - id: podman-3
+    title: Volumes, réseaux & compose
+    items:
+      - c: podman volume create pgdata
+        e: Crée un volume
+      - c: podman run -d --name pg -v pgdata:/var/lib/postgresql/data postgres:16
+        e: Conteneur avec volume persistant
+      - c: podman run --rm -it -v $PWD:/work:Z quay.io/rockylinux/rockylinux:9 bash
+        e: Shell jetable avec le dossier courant
+      - c: podman network create render-net
+        e: Crée un réseau
+      - c: podman network ls
+        e: Liste les réseaux
+      - c: podman pod create --name web -p 8080:80
+        e: Crée un pod
+      - c: podman generate systemd --new --name redis > redis.service
+        e: Service systemd pour un conteneur
+      - c: podman cp redis:/data/dump.rdb ./backup/
+        e: Copie un fichier depuis un conteneur
+      - c: podman stop -a
+        e: Arrête tous les conteneurs
+      - c: docker compose ps
+        e: État des services compose
+      - c: docker compose pull
+        e: Met à jour les images des services
+      - c: docker compose down -v
+        e: Arrête et supprime les volumes
