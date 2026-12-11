@@ -63,6 +63,14 @@ typeops/
 
 ## 3. Écrans et parcours
 
+**Mise en page responsive (écrans 16/9 en priorité)**
+- **Grand écran paysage** (largeur ≥ 1100 px et ratio ≥ 4/3) : l'app occupe exactement la hauteur de la fenêtre (`100dvh`), sans défilement de page. En-tête sur une ligne (logo, onglets S'entraîner/Historique/Badges, niveau, série, clavier, sauvegarde). Dessous, 3 colonnes : **panneau Apprendre/Packs/Mix** (`clamp(260px,17vw,340px)`, défile en interne) | **terminal + clavier virtuel** (colonne centrale élastique) | **rail de stats** (`clamp(240px,15vw,320px)` : tuiles 2×2, touches à travailler, options, défile en interne).
+- Le terminal prend toute la hauteur restante (`flex:1`), avec la ligne courante centrée verticalement. Taille de police `clamp(17px, min(1.5vw, 3.1vh), 34px)`.
+- Le clavier virtuel suit la **hauteur** de l'écran : touches `clamp(28px, 5.4vh, 62px)`, libellés en `vh`. Sous 760 px de haut, la légende des doigts disparaît et les marges se resserrent.
+- Historique et Badges défilent dans leur propre zone sous l'en-tête.
+- **900–1100 px** : 2 colonnes (panneau à gauche, terminal + clavier puis stats à droite). **< 900 px / mobile** : une colonne (terminal, clavier compact, stats, puis panneau) ; la page défile normalement.
+- Testé dans le prototype en 1920×1080, 1366×768, 2560×1440 et 390 px de large.
+
 **En-tête (toujours visible)** : niveau (pastille), titre, barre d'XP vers le niveau suivant, série de jours, état de sauvegarde.
 
 **Onglet S'entraîner** (écran par défaut)
@@ -381,6 +389,7 @@ Contenu à ajouter en priorité : Deadline/OpenCue (CLI de render farm), `nvidia
 - [ ] Ajouter un fichier `packs/terraform.yaml` fait apparaître le pack sans changer le code.
 - [ ] Un pack invalide fait échouer le build avec un message clair.
 - [ ] Export puis import JSON restaure tout (XP, badges, historique, positions).
+- [ ] En 1920×1080 et 1366×768, l'écran S'entraîner tient sans défilement de page ; le clavier virtuel grandit avec la hauteur de l'écran.
 - [ ] Lisible et utilisable à 360 px de large ; thèmes clair et sombre ; `prefers-reduced-motion` respecté.
 - [ ] Tests unitaires du moteur : juste/faux, préfixe faux, bloquer sur erreur, combo/multiplicateur, MPM, niveaux, badges, migration.
 

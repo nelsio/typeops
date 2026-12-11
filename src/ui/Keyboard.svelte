@@ -92,7 +92,7 @@
 </div>
 
 <style>
-  .kb { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .kb { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
   .kr { display: flex; gap: 4px; }
   .k { position: relative; height: 40px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); border-bottom: 3px solid var(--f, var(--line)); font: 12px var(--mono); display: grid; place-items: center; color: var(--ink); transition: background 0.08s; }
   .k b { font-size: 14px; font-weight: 600; }
@@ -115,5 +115,19 @@
     .kr { gap: 2px; }
     .kb { padding: 6px; }
     .k.mod b { font-size: 0; }
+  }
+  /* Grand écran : le clavier suit la hauteur de la fenêtre. */
+  @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+    .kb { flex: none; padding: clamp(6px, 1vh, 12px); gap: clamp(3px, 0.5vh, 6px); }
+    .kr { gap: clamp(3px, 0.5vh, 6px); }
+    .k { height: clamp(28px, 5.4vh, 62px); border-radius: clamp(5px, 0.8vh, 9px); }
+    .k b { font-size: clamp(12px, 1.9vh, 22px); }
+    .k i, .k s { font-size: clamp(9px, 1.15vh, 13px); }
+    .k.mod, .k.mod b { font-size: clamp(10px, 1.4vh, 15px); }
+    .k.ms::before { width: clamp(5px, 0.7vh, 8px); height: clamp(5px, 0.7vh, 8px); }
+    .kleg { font-size: clamp(11.5px, 1.25vh, 14px); }
+  }
+  @media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 760px) {
+    .kleg { display: none; }
   }
 </style>

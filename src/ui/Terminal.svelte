@@ -171,4 +171,18 @@
   .big { font-size: clamp(34px, 5vw, 52px); font-weight: 800; color: #3ddc97; line-height: 1.05; }
   .sum p { color: #9fb0b5; font-size: 15px; }
   .sum button { margin: 6px; }
+
+  /* Grand écran : le terminal prend la hauteur restante, la ligne courante est centrée verticalement. */
+  @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+    .term { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .screen {
+      flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start;
+      font-size: clamp(17px, min(1.5vw, 3.1vh), 34px); padding: 0.8em 1em 0.5em;
+    }
+    .screen > * { grid-column: 1; }
+    .screen > .out { align-self: end; max-height: 100%; }
+    .screen > .sum { grid-row: 2; }
+    .hint { grid-row: 3; align-self: start; }
+    .hint.keys { align-self: end; }
+  }
 </style>

@@ -94,21 +94,46 @@ test('lisible à 360 px sans défilement horizontal', async ({ page }) => {
   }
 });
 
-test("grand écran : l'interface s'agrandit, sans défilement horizontal, et la saisie suit", async ({ page }) => {
-  await page.setViewportSize({ width: 2560, height: 1440 });
-  await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('1.71');
-  const box = await page.locator('.wrap').boundingBox();
-  expect(box!.width).toBeGreaterThan(2000);
-  const kb = await page.locator('.stats').boundingBox();
-  expect(kb!.y + kb!.height).toBeLessThanOrEqual(1440);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-  // la frappe marche toujours après agrandissement
-  await zone(page).focus();
-  const first = (await term(page).locator('.cur').innerText()).replace(/^learn ❯\s*/, '')[0];
-  await zone(page).pressSequentially(first);
-  await expect(term(page).locator('.c-ok').first()).toHaveText(first);
+const pageOverflow = (page: Page) =>
+  page.evaluate(() => ({
+    x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+  }));
 
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('');
+for (const [w, h] of [[1920, 1080], [1366, 768], [2560, 1440]]) {
+  test(`${w}×${h} : S'entraîner tient sans défilement, en 3 colonnes`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    expect(await pageOverflow(page)).toEqual({ x: 0, y: 0 });
+    const side = (await page.locator('.side').boundingBox())!;
+    const t = (await term(page).boundingBox())!;
+    const rail = (await page.locator('.rail').boundingBox())!;
+    expect(side.x + side.width).toBeLessThanOrEqual(t.x);
+    expect(t.x + t.width).toBeLessThanOrEqual(rail.x);
+    const kb = (await page.locator('.kb').boundingBox())!;
+    expect(kb.y + kb.height).toBeLessThanOrEqual(h);
+    // la frappe marche
+    const first = (await term(page).locator('.cur').innerText()).replace(/^learn ❯\s*/, '')[0];
+    await zone(page).pressSequentially(first);
+    await expect(term(page).locator('.c-ok').first()).toHaveText(first);
+  });
+}
+
+test('le clavier virtuel grandit avec la hauteur de l’écran', async ({ page }) => {
+  const keyHeight = async (w: number, h: number) => {
+    await page.setViewportSize({ width: w, height: h });
+    return (await page.locator('.kb .k').first().boundingBox())!.height;
+  };
+  const small = await keyHeight(1366, 768);
+  const big = await keyHeight(1920, 1080);
+  expect(big).toBeGreaterThan(small + 10);
+});
+
+test('900–1100 px : 2 colonnes, stats sous le terminal', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  const side = (await page.locator('.side').boundingBox())!;
+  const t = (await term(page).boundingBox())!;
+  const rail = (await page.locator('.rail').boundingBox())!;
+  expect(side.x + side.width).toBeLessThanOrEqual(t.x);
+  expect(rail.y).toBeGreaterThan(t.y + t.height);
+  expect((await pageOverflow(page)).x).toBe(0);
 });

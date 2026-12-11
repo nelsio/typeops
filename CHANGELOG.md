@@ -4,6 +4,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-11
+
+### Modifié
+
+- Mise en page pensée pour les écrans 16/9 : sur grand écran paysage (≥ 1100 px, ratio ≥ 4/3), l'app occupe exactement la hauteur de la fenêtre, sans défilement de page. En-tête sur une ligne, puis 3 colonnes : panneau Apprendre/Packs/Mix, terminal + clavier virtuel, rail de stats. Le terminal prend la hauteur restante avec la ligne courante centrée ; le clavier virtuel suit la hauteur de l'écran. Remplace l'agrandissement par zoom de la 0.2.0.
+- 900 à 1100 px : 2 colonnes ; moins de 900 px : une colonne (terminal, clavier, stats, puis panneau).
+- Historique et Badges défilent dans leur propre zone sous l'en-tête sur grand écran.
+- Le choix du thème passe de l'en-tête à la carte Options.
+
 ## [0.2.0] - 2026-12-11
 
 ### Ajouté
@@ -31,6 +40,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 - Dispositions AZERTY PC, AZERTY Mac, QWERTY US, QWERTZ DE avec clavier virtuel coloré par doigt.
 - XP, niveaux, combo, badges, série de jours ; historique, reprise de leçon, export et import JSON.
 
-[Non publié]: https://github.com/nelsio/typeops/compare/v0.2.0...HEAD
+[Non publié]: https://github.com/nelsio/typeops/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/nelsio/typeops/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nelsio/typeops/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/nelsio/typeops/releases/tag/v0.1.0
