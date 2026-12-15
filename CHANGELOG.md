@@ -4,6 +4,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+## [0.3.2] - 2026-12-15
+
+### Corrigé
+
+- Lignes validées du terminal : un espace sépare de nouveau la commande de son commentaire (`sudo dnf update -y # Met à jour…` au lieu de `-y# Met à jour…`).
+
 ### Technique
 
 - Image d'aperçu du dépôt (Social preview) : `.github/social-preview.png`, et sa source HTML pour la régénérer.
