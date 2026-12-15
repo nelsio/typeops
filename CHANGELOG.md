@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Technique
+
+- Image d'aperçu du dépôt (Social preview) : `.github/social-preview.png`, et sa source HTML pour la régénérer.
+
 ## [0.3.1] - 2026-12-15
 
 ### Corrigé
