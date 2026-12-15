@@ -137,3 +137,16 @@ test('900–1100 px : 2 colonnes, stats sous le terminal', async ({ page }) => {
   expect(rail.y).toBeGreaterThan(t.y + t.height);
   expect((await pageOverflow(page)).x).toBe(0);
 });
+
+for (const nav of ['ArrowUp', 'ArrowLeft', 'Home', 'Meta+ArrowLeft']) {
+  test(`erreur puis ${nav} : ⌫ efface toujours l'erreur`, async ({ page }) => {
+    await expect(zone(page)).toBeFocused();
+    await zone(page).press('x');
+    await zone(page).press('x');
+    await expect(term(page).locator('.c-bad')).toHaveCount(2);
+    await zone(page).press(nav);
+    await zone(page).press('Backspace');
+    await zone(page).press('Backspace');
+    await expect(term(page).locator('.c-bad')).toHaveCount(0);
+  });
+}

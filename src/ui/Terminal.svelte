@@ -41,8 +41,20 @@
     handle();
   }
 
+  /** Touches qui déplaceraient le curseur du champ caché (la saisie se fait toujours en fin de ligne). */
+  const NAV_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
+
   function onKeydown(e: KeyboardEvent) {
     if (e.isComposing) return;
+    if (NAV_KEYS.has(e.key)) {
+      e.preventDefault();
+      return;
+    }
+    // Curseur déplacé malgré tout (clic, raccourci système) : on le remet en fin de saisie
+    // avant l'action par défaut, sinon ⌫ efface ailleurs et l'erreur reste affichée.
+    if (input && input.selectionStart === input.selectionEnd && input.selectionStart !== input.value.length) {
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       g.submit();
