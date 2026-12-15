@@ -8,6 +8,8 @@ Entraînement à la frappe gamifié pour les admins infra et DevOps : on apprend
 
 **Démo : https://nelsio.github.io/typeops/** · Téléchargement : [dernière release](https://github.com/nelsio/typeops/releases/latest) (site statique à servir tel quel) · Nouveautés : [`CHANGELOG.md`](CHANGELOG.md) · Brief complet : [`specs/HANDOFF.md`](specs/HANDOFF.md) · Prototype de référence : [`specs/prototype.html`](specs/prototype.html)
 
+![TypeOps en pleine leçon : terminal, clavier virtuel coloré par doigt et statistiques](docs/capture.png)
+
 ## Ce que fait TypeOps
 
 - **Modes** : Apprendre (touche par touche), Leçon (reprenable), Pack global, Mix, Chrono 60 s, Défi ciblé (caractères les plus ratés).
