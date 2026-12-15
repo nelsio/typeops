@@ -4,6 +4,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+## [0.3.1] - 2026-12-15
+
+### Corrigé
+
+- Une erreur pouvait rester surlignée en rouge pour de bon : une flèche, Début ou Cmd+← déplaçait le curseur du champ de saisie caché, et ⌫ effaçait alors ailleurs (ou rien). Les touches de déplacement sont désormais ignorées et la saisie se fait toujours en fin de ligne.
+
 ## [0.3.0] - 2026-12-11
 
 ### Modifié
