@@ -13,7 +13,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 ### Technique
 
 - Image d'aperçu du dépôt (Social preview) : `.github/social-preview.png`, et sa source HTML pour la régénérer.
-- Capture de l'app dans le README (`docs/capture.png`).
+- Capture de l'app dans le README (`docs/capture.png`), en thème sombre.
 
 ## [0.3.1] - 2026-12-15
 
