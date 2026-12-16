@@ -118,7 +118,7 @@
     {:else if item}
       <div class="out" aria-hidden="true">
         {#each out as o, i (i)}
-          <div><span class="ok">✓</span> {o.p} {o.c}{#if o.e && kind !== 'learn'} <em># {o.e}</em>{/if}</div>
+          <div><span class="ok">✓</span> {o.p} {o.c}{#if o.e && kind !== 'learn'}{' '}<em># {o.e}</em>{/if}</div>
         {/each}
       </div>
       <div class="cur" bind:this={line} aria-hidden="true">
