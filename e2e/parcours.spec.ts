@@ -150,3 +150,10 @@ for (const nav of ['ArrowUp', 'ArrowLeft', 'Home', 'Meta+ArrowLeft']) {
     await expect(term(page).locator('.c-bad')).toHaveCount(0);
   });
 }
+
+test('ligne validée : un espace sépare la commande de son commentaire', async ({ page }) => {
+  await page.getByRole('button', { name: 'Packs', exact: true }).click();
+  await page.getByRole('button', { name: /Paquets & services/ }).click();
+  await typeLine(page, 'sudo dnf update -y');
+  await expect(term(page).locator('.out div').first()).toContainText('sudo dnf update -y # ');
+});
