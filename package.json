@@ -30,9 +30,9 @@
     "idb-keyval": "^6.2.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@types/node": "^26.6.11",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^26.6.12",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
